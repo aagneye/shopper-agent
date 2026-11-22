@@ -416,6 +416,14 @@ test("the generated pages have no placeholders left", async () => {
   assert.ok((await readFile(new URL("../index.html", import.meta.url), "utf8")).includes(`<title>${shop.name}`));
 });
 
+test("every shop page links back to the Neem Chowk demo guide", async () => {
+  const guide = new URL("demo.html", shop.nearshelf).href;
+  for (const file of ["../index.html", "../counter.html", "../dashboard.html"]) {
+    const text = await readFile(new URL(file, import.meta.url), "utf8");
+    assert.ok(text.includes(`href="${guide}"`), `${file} has no link to ${guide}`);
+  }
+});
+
 test("the consent card for a partner shop gets focus, and focus then returns to the chat", async () => {
   const card = new StubElement("div");
   const title = new StubElement("div");

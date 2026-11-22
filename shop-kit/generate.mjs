@@ -153,6 +153,8 @@ export function generateShop(id) {
     THEME: shop.theme,
     NETWORK: shop.id,
     ADDRESS: shop.address,
+    // The Neem Chowk demo guide on NearShelf, linked from every shop page.
+    GUIDE: new URL("demo.html", shop.nearshelf).href,
   });
   const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
   writeFileSync(path.join(out, "shop.json"), json(shop));
