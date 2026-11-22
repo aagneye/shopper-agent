@@ -81,7 +81,7 @@ export class ShopPage {
     dialog.className = "hold-dialog";
     dialog.setAttribute("aria-label", `Hold ${item.name}`);
     this.doc.body.append(dialog);
-    const form = new HoldForm({ doc: this.doc, container: dialog, api: this.api, item, qty, intro: null, until: check.until });
+    const form = new HoldForm({ doc: this.doc, container: dialog, api: this.api, item, qty, intro: null, until: check.until, demo: this.shop.demo });
     // Escape closes a dialog without its buttons: treat it as Cancel. While the hold is
     // being sent, the dialog stays open for the shop's answer.
     dialog.addEventListener("cancel", (event) => {

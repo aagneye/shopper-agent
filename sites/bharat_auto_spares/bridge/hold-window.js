@@ -69,6 +69,7 @@ export class HoldWindow {
       item,
       qty: args.qty,
       until: check.until,
+      demo: shop.demo,
       intro: `The assistant on ${HoldWindow.hostOf(context?.callerOrigin)} asked ${shop.name} to hold this for you. Type your details here, not in the chat: its chat gets only the hold code.`,
     });
     return form.result;

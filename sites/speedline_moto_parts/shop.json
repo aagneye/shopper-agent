@@ -55,6 +55,7 @@
     "by": "Neem Chowk Traders' Association (demo)",
     "ref": "GST-NC-2384 (demo)"
   },
+  "demo": true,
   "page": "http://[::1]:8085/",
   "network": "http://[::1]:8085/speedline_moto_parts",
   "theme": "#b91c1c",
