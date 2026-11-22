@@ -62,20 +62,50 @@ function csvFields(line) {
 }
 
 /**
- * Normalize text into search words: lower case, letters and digits, singular.
+ * Split text into words of letters and digits, in lower case.
  *
  * :param text: Any text.
- * :return: The words.
+ * :return: The words, as typed.
  */
-export function words(text) {
+function typedWords(text) {
   return String(text ?? "")
     .toLowerCase()
     .replace(/'s\b/g, "")
     // A dose written with its unit, such as "500mg", reads as "500 mg".
     .replace(/(\d)([a-z])/g, "$1 $2")
     .split(/[^a-z0-9]+/)
-    .filter(Boolean)
-    .map((word) => (word.length > 3 && word.endsWith("s") && !word.endsWith("ss") ? word.slice(0, -1) : word));
+    .filter(Boolean);
+}
+
+/**
+ * A word in the singular, as billing exports name items.
+ *
+ * :param word: A lower-case word.
+ * :return: Such as "sachet" for "sachets".
+ */
+function singular(word) {
+  return word.length > 3 && word.endsWith("s") && !word.endsWith("ss") ? word.slice(0, -1) : word;
+}
+
+/**
+ * Normalize text into search words: lower case, letters and digits, singular.
+ *
+ * :param text: Any text.
+ * :return: The words.
+ */
+export function words(text) {
+  return typedWords(text).map(singular);
+}
+
+/**
+ * The words of a shopper's query that could name an item: lower case, without stop words
+ * such as "do you have", and as typed rather than singular.
+ *
+ * :param text: The shopper's words.
+ * :return: The words.
+ */
+export function itemWords(text) {
+  return typedWords(text).filter((word) => !STOP_WORDS.has(singular(word)));
 }
 
 /**

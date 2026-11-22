@@ -6,7 +6,7 @@
 // numbers stay in the holds list, masked for the dashboard.
 import { areaNow, parseHHMM } from "../../sites/nearshelf/js/clock.js";
 import { DAYS, openState } from "../../sites/nearshelf/js/directory.js";
-import { band, formatRupees, holdKind, searchStock } from "./stock.mjs";
+import { band, formatRupees, holdKind, itemWords, searchStock } from "./stock.mjs";
 
 const MOST_PER_SALE = 50;
 const MOST_PER_HOLD = 5;
@@ -50,6 +50,22 @@ function mobile(value) {
     digits = digits.slice(1);
   }
   return /^[6-9]\d{9}$/.test(digits) ? digits : null;
+}
+
+/**
+ * What missed demand keeps of a shopper's words: only the words that could name an item,
+ * so the dashboard never shows what anyone typed. Numbers long enough to be a phone, ID or
+ * card number go: 7 or more digits in a row, or 10 or more typed in groups, such as
+ * 98765 43221. Shorter groups stay, such as a model and year (zip 125 2019).
+ *
+ * :param text: The shopper's words.
+ * :return: Such as "unicorn tears", or "" when no such words are left.
+ */
+function missedWords(text) {
+  const withoutNumbers = text
+    .replace(/\d+(?:[\s().-]+\d+)+/g, (run) => (run.replace(/\D/g, "").length >= 10 ? " " : run))
+    .replace(/\d{7,}/g, " ");
+  return itemWords(withoutNumbers).join(" ");
 }
 
 /**
@@ -136,7 +152,8 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
 
   /**
    * GET /api/stock?q=: bands for the items a shopper's words mean, and a missed-demand
-   * entry when nothing that matches fully is on the shelf.
+   * entry, of the words that could name an item, when nothing that matches fully is on the
+   * shelf.
    */
   async function stock({ query }) {
     const state = await load();
@@ -158,8 +175,9 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
       };
     });
     const full = matches.filter((entry) => entry.match === "full");
-    if (!full.some((entry) => entry.availability !== "out_of_stock")) {
-      state.missed.push({ query: text, reason: full.length ? "out of stock" : "not stocked", at: clock().toISOString() });
+    const asked = missedWords(text);
+    if (asked && !full.some((entry) => entry.availability !== "out_of_stock")) {
+      state.missed.push({ query: asked, reason: full.length ? "out of stock" : "not stocked", at: clock().toISOString() });
       state.missed.splice(0, Math.max(0, state.missed.length - MOST_LOGGED));
       await save(state);
     }

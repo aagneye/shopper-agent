@@ -127,6 +127,18 @@ test("missed demand counts what people asked for that the shop could not give", 
   ]);
 });
 
+test("missed demand keeps only the words that could name an item, never a phone number", async () => {
+  const { api } = await shop("bharat_auto_spares");
+  for (const q of ["Unicorn tears for 98765 43221, please!", "unicorn tears 9876543221", "+91-98765-43221 UNICORN TEARS", "9876543221", "Air filter for Zip 125 2019?"]) {
+    await get(api, "/api/stock", { q });
+  }
+  const { body } = await get(api, "/api/missed");
+  assert.deepEqual(body.missed.map(({ query, count, reason }) => ({ query, count, reason })), [
+    { query: "unicorn tears", count: 3, reason: "not stocked" },
+    { query: "air filter zip 125 2019", count: 1, reason: "out of stock" },
+  ]);
+});
+
 test("names and phone numbers never reach stock or missed answers, and are masked in the holds list", async () => {
   const { api } = await shop("shanti_medical");
   await post(api, "/api/holds", { itemId: "SM-1002", qty: 1, ...ASHA });
