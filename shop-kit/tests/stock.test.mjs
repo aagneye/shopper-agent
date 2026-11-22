@@ -78,6 +78,19 @@ test("doses written together with their unit still match fully", async () => {
   }
 });
 
+test("a one-letter word matches only a whole word, or a name such as D3", async () => {
+  const shanti = await items("shanti_medical");
+  const jeevan = await items("jeevan_chemist");
+  const found = (stock, query) => searchStock(stock, query).matches.map((entry) => [entry.item.id, entry.match]);
+  // "c" on its own used to find Cefixime, Cetirizine and the cholecalciferol in Vitamin D3.
+  assert.deepEqual(found(shanti, "vitamin c"), []);
+  assert.deepEqual(found(jeevan, "vitamin c"), [["JC-307", "partial"]]);
+  assert.deepEqual(found(jeevan, "vitamin d"), [["JC-307", "full"]]);
+  // A 5 mg dose is not a 500 mg one.
+  assert.deepEqual(found(jeevan, "amlodipine 5 mg"), [["JC-305", "full"], ["JC-301", "partial"]]);
+  assert.deepEqual(found(shanti, "paracetamol 120 mg")[0], ["SM-1001", "full"]);
+});
+
 test("a part number inside a sentence, or several of them, match exactly", async () => {
   const bharat = await items("bharat_auto_spares");
   const asked = searchStock(bharat, "Do you have part VZ125-CLC-1722?");
