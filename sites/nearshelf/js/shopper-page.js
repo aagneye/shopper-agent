@@ -67,11 +67,13 @@ export class ShopperPage {
       event.preventDefault();
       this.handleAsk();
     });
+    // An example asks in one click, as if the shopper typed it and pressed Ask around.
     for (const [id, example] of Object.entries(CHIPS)) {
       this.el[id].addEventListener("click", () => {
         this.el["need-input"].value = example.need;
         this.el["need-category"].value = example.category;
         this.el["need-status"].textContent = "";
+        this.handleAsk();
       });
     }
     this.el["spot-select"].addEventListener("change", () => this.setSpot(this.el["spot-select"].value));

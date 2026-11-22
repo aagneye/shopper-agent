@@ -34,41 +34,40 @@
 
   <main id="top">
     <section class="hero" aria-labelledby="hero-heading">
-      <div class="hero-copy">
-        <p class="eyebrow">Neem Chowk · a demo neighbourhood</p>
-        <h1 id="hero-heading">Your agent asks around,<br>so you don't have to.</h1>
-        <p class="lede">Tell NearShelf what you need. Your own agent asks the agents of nearby pharmacies and vehicle parts dealers, compares their live stock and helps you hold it for pickup. No phone calls, and shops don't learn who asked unless you hold an item.</p>
-        <p id="clock-line" class="clock-line" role="status"></p>
-      </div>
-
-      <form id="need-form" class="need-form" novalidate>
-        <label class="need-label" for="need-input">What do you need?</label>
-        <input id="need-input" name="need" type="text" maxlength="120" autocomplete="off" placeholder="e.g. children's paracetamol syrup">
-        <div class="need-row">
-          <label class="visually-hidden" for="need-category">Kind of shop</label>
-          <select id="need-category" name="category">
-            <option value="pharmacy">Medicine</option>
-            <option value="auto_parts">Vehicle part</option>
-          </select>
-          <label class="check"><input id="need-open-now" name="openNow" type="checkbox" checked> Open now only</label>
-          <button id="need-submit" class="primary" type="submit">Ask around</button>
-        </div>
-        <p id="need-status" class="form-status" role="status"></p>
-        <div class="chips" aria-label="Try an example">
-          <span class="chips-label">Try:</span>
-          <button id="chip-syrup" class="chip" type="button">Children's paracetamol syrup</button>
-          <button id="chip-ors" class="chip" type="button">ORS sachets</button>
-          <button id="chip-clutch" class="chip" type="button">Clutch cable for my scooter</button>
-        </div>
-      </form>
+      <p class="eyebrow">Neem Chowk · a demo neighbourhood</p>
+      <h1 id="hero-heading">Your agent asks around, so you don't have to.</h1>
+      <p id="clock-line" class="clock-line" role="status"></p>
     </section>
 
     <div class="layout">
       <div class="col-main">
         <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-          <h2 id="assistant-heading">Ask NearShelf</h2>
-          <p>Your agent shortlists open shops, asks each one's own agent after you agree, then puts the answers on the results board.</p>
-          <p class="assistant-note">Your messages, and the details the assistant reads from this page (your spot, vehicles, list and holds), go to the AI provider you choose in the settings below. Your agent is told to send shops only the item, and you see each request on a card before it goes. Holds are confirmed in the shop's own window.</p>
+          <div class="assistant-head">
+            <h2 id="assistant-heading">Ask NearShelf</h2>
+            <p class="assistant-lede">Your agent asks each shop's own agent after you approve it, and sends only the item.</p>
+          </div>
+
+          <form id="need-form" class="need-form" novalidate>
+            <label class="need-label" for="need-input">What do you need?</label>
+            <div class="need-bar">
+              <input id="need-input" name="need" type="text" maxlength="120" autocomplete="off" placeholder="e.g. paracetamol syrup">
+              <label class="visually-hidden" for="need-category">Kind of shop</label>
+              <select id="need-category" name="category">
+                <option value="pharmacy">Medicine</option>
+                <option value="auto_parts">Vehicle part</option>
+              </select>
+              <label class="check"><input id="need-open-now" name="openNow" type="checkbox" checked> Open now only</label>
+              <button id="need-submit" class="primary" type="submit">Ask around</button>
+            </div>
+            <p id="need-status" class="form-status" role="status"></p>
+            <div class="chips" aria-label="Try an example">
+              <span class="chips-label">Try:</span>
+              <button id="chip-syrup" class="chip" type="button">Children's paracetamol syrup</button>
+              <button id="chip-ors" class="chip" type="button">ORS sachets</button>
+              <button id="chip-clutch" class="chip" type="button">Clutch cable for my scooter</button>
+            </div>
+          </form>
+
           <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
           <div id="agent-app">
             <div data-ns-slot="header"></div>
@@ -155,11 +154,13 @@
 
     <section id="how" class="how" aria-labelledby="how-heading">
       <h2 id="how-heading">How it works</h2>
+      <p class="lede">Tell NearShelf what you need. Your own agent asks the agents of nearby pharmacies and vehicle parts dealers, compares their live stock and helps you hold it for pickup. No phone calls, and shops don't learn who asked unless you hold an item.</p>
       <ol class="steps">
         <li><strong>You ask once.</strong> Your agent picks up to four open, verified shops near you from the area's places directory.</li>
         <li><strong>It asks their agents.</strong> Each shop's own agent answers from the shop's live stock. You approve every shop it contacts, and your agent is told to send only the item.</li>
         <li><strong>You compare and hold.</strong> Answers land on the results board with the time stock was checked. A hold is confirmed in the shop's own window.</li>
       </ol>
+      <p class="muted">Your messages, and the details the assistant reads from this page (your spot, vehicles, list and holds), go to the AI provider you choose in the AI model settings. Your agent is told to send shops only the item, and you see each request on a card before it goes. Holds are confirmed in the shop's own window.</p>
       <p class="muted">NearShelf follows the <a href="https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md">open agentic web specification</a>. Its agents run in your browser, and you choose the AI provider. Read its <a href="agent-manifest.json">agent manifest</a>, its <a href="nearshelf.network.json">agent network</a> and the <a href="directory/neem-chowk.json">places directory</a>.</p>
     </section>
   </main>

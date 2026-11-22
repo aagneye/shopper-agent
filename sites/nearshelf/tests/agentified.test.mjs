@@ -13,6 +13,7 @@ import { ActionRegistry } from "../runtime/actions.js";
 import { AgentNetwork, validateNetwork } from "../runtime/kernel.js";
 import { buildToolTable, dispatchToolCall, runAgent } from "../runtime/runner.js";
 import { TraceBus } from "../runtime/trace.js";
+import { composeRequest } from "../js/search.js";
 import { ScriptedModel } from "./scripted_model.mjs";
 import { StubDocument } from "./stub_document.mjs";
 import { StubElement } from "./stub_element.mjs";
@@ -428,6 +429,46 @@ class NearShelfSiteTest {
       App.page.onAsk = null;
     }
   }
+
+  static async testChipAsksInOneClick() {
+    const sent = [];
+    App.page.onAsk = (text) => {
+      sent.push(text);
+      return true;
+    };
+    try {
+      document.getElementById("need-input").value = "";
+      document.getElementById("need-category").value = "pharmacy";
+      document.getElementById("need-open-now").checked = true;
+      document.getElementById("chip-clutch").dispatch("click");
+      assert.deepEqual(sent, [composeRequest({ need: "Clutch cable for my scooter", category: "auto_parts", openNow: true })]);
+      assert.equal(document.getElementById("need-input").value, "Clutch cable for my scooter");
+      assert.equal(document.getElementById("need-category").value, "auto_parts");
+    } finally {
+      App.page.onAsk = null;
+    }
+  }
+}
+
+/**
+ * The chat-first screen: a short hero, then the Ask NearShelf column with the request box
+ * above the chat, the agents' activity and the settings, and the results beside it. The
+ * long introduction and the privacy note live in How it works.
+ */
+async function testChatFirstLayout() {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const at = (marker) => {
+    const index = html.indexOf(marker);
+    assert.notEqual(index, -1, `index.html has no ${marker}`);
+    return index;
+  };
+  const order = ['class="hero"', 'id="assistant"', 'id="need-form"', 'data-ns-slot="chat"', 'data-ns-slot="agents"', 'data-ns-slot="settings"', 'id="results-heading"', 'id="how"'];
+  const positions = order.map(at);
+  assert.deepEqual(positions, [...positions].sort((a, b) => a - b), `The page must run in this order: ${order.join(", ")}`);
+  const hero = html.slice(at('class="hero"'), at('id="assistant"'));
+  assert.ok(!hero.includes('class="lede"'), "The long introduction is still in the hero.");
+  const how = html.slice(at('id="how"'));
+  assert.ok(how.includes("No phone calls") && how.includes("AI provider you choose"), "How it works holds the introduction and the privacy note.");
 }
 
 /**
@@ -471,3 +512,5 @@ test("chat forms with several actions get the runtime's dialog", NearShelfSiteTe
 test("the consent card gets focus, and focus then returns to the chat", NearShelfSiteTest.testConsentFocusesTheCardThenTheChat);
 test("a visitor typing in the page's form keeps focus when a consent card appears", NearShelfSiteTest.testConsentLeavesFocusInThePage);
 test("the search form hands its request to the chat", NearShelfSiteTest.testSearchFormSendsToTheChat);
+test("an example chip asks in one click", NearShelfSiteTest.testChipAsksInOneClick);
+test("the screen is chat-first: request box, chat and activity in one column, results beside it", testChatFirstLayout);
