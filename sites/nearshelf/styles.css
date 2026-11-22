@@ -220,6 +220,24 @@ button { font: inherit; cursor: pointer; }
   display: grid; place-items: center; font-weight: 800;
 }
 
+/* Demo guide (demo.html) */
+.guide { max-width: 960px; }
+.guide-intro { padding: 24px 0 8px; }
+.guide-intro h1 { font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 800; margin: 0 0 8px; }
+.guide-panel { margin-top: 18px; }
+.guide-panel h2 { margin-top: 0; }
+.guide-steps { margin: 0; padding-left: 1.4em; display: grid; gap: 14px; }
+.guide-steps h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.guide-steps p { margin: 0 0 6px; color: var(--ink-soft); }
+.guide-notes { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; color: var(--ink-soft); }
+.table-wrap { overflow-x: auto; }
+.site-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.site-table th, .site-table td { text-align: left; vertical-align: top; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+.site-table thead th { font-size: 0.85rem; color: var(--muted); }
+.site-table tbody th { white-space: nowrap; }
+.eyebrow-link { text-decoration: none; }
+.eyebrow-link:hover { text-decoration: underline; }
+
 .footer { max-width: 1360px; margin: 0 auto; padding: 0 24px 40px; color: var(--muted); font-size: 0.875rem; }
 
 /* Assistant layout (from the agentify-website template, in NearShelf's colors). */
