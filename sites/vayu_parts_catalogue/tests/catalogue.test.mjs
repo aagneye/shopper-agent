@@ -85,3 +85,8 @@ test("the agent looks up a part through website_lookup_part", async () => {
   assert.equal(receipt.status, "succeeded");
   assert.equal(receipt.result.parts[0].partNo, "VZ125-CLC-1722");
 });
+
+test("the catalogue page links back to the Neem Chowk demo guide", async () => {
+  const page = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.ok(page.includes('href="http://127.0.0.1:8080/demo.html"'));
+});
