@@ -430,6 +430,47 @@ class NearShelfSiteTest {
     }
   }
 
+  static async testAskRunsOneRequestAtATime() {
+    const ACTIVE = '.ns-inputbar[data-turn-active="true"]';
+    const input = new StubElement("textarea");
+    const send = new StubElement("button");
+    let clicks = 0;
+    send.click = () => {
+      clicks += 1;
+    };
+    document.provide("#ns-input", [input]);
+    document.provide("#ns-send", [send]);
+    document.provide(ACTIVE, []);
+    document.getElementById("assistant").scrollIntoView = () => {};
+    const engine = AssistantMount.engine;
+    AssistantMount.engine = { mockLLM: true };
+    try {
+      assert.equal(AssistantMount.ask("Medicine: ORS sachets."), true);
+      assert.equal(AssistantMount.ask("Vehicle part: clutch cable."), "busy", "A second click before the turn starts became a second turn.");
+      assert.equal(clicks, 1);
+      AssistantMount.sentUntil = 0;
+      document.provide(ACTIVE, [new StubElement("div")]);
+      assert.equal(AssistantMount.ask("Vehicle part: clutch cable."), "busy", "A click during a turn was sent into it.");
+      document.provide(ACTIVE, []);
+      assert.equal(AssistantMount.ask("Vehicle part: clutch cable."), true);
+      assert.equal(clicks, 2);
+    } finally {
+      AssistantMount.engine = engine;
+      AssistantMount.sentUntil = 0;
+    }
+  }
+
+  static async testBusyAskSaysTheAgentIsStillWorking() {
+    App.page.onAsk = () => "busy";
+    try {
+      document.getElementById("need-input").value = "ORS sachets";
+      document.getElementById("need-form").dispatch("submit");
+      assert.equal(document.getElementById("need-status").textContent, "Your agent is still working on your last request. Ask again when it has answered.");
+    } finally {
+      App.page.onAsk = null;
+    }
+  }
+
   static async testChipAsksInOneClick() {
     const sent = [];
     App.page.onAsk = (text) => {
@@ -513,4 +554,6 @@ test("the consent card gets focus, and focus then returns to the chat", NearShel
 test("a visitor typing in the page's form keeps focus when a consent card appears", NearShelfSiteTest.testConsentLeavesFocusInThePage);
 test("the search form hands its request to the chat", NearShelfSiteTest.testSearchFormSendsToTheChat);
 test("an example chip asks in one click", NearShelfSiteTest.testChipAsksInOneClick);
+test("a second ask while the first is starting or running is refused, so one request runs at a time", NearShelfSiteTest.testAskRunsOneRequestAtATime);
+test("an ask refused as busy says the agent is still working", NearShelfSiteTest.testBusyAskSaysTheAgentIsStillWorking);
 test("the screen is chat-first: request box, chat and activity in one column, results beside it", testChatFirstLayout);

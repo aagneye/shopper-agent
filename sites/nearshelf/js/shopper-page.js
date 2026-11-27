@@ -386,7 +386,12 @@ export class ShopperPage {
     const category = this.el["need-category"].value === "auto_parts" ? "auto_parts" : "pharmacy";
     const openNow = Boolean(this.el["need-open-now"].checked);
     const request = composeRequest({ need, category, openNow });
-    if (typeof this.onAsk === "function" && this.onAsk(request)) {
+    const sent = typeof this.onAsk === "function" ? this.onAsk(request) : false;
+    if (sent === "busy") {
+      status.textContent = "Your agent is still working on your last request. Ask again when it has answered.";
+      return;
+    }
+    if (sent) {
       status.textContent = "Asking nearby shops. Approve each shop in the chat.";
       return;
     }
