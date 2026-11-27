@@ -11,9 +11,10 @@ export class HoldForm {
    * Build the form in a container and start waiting for the visitor.
    *
    * :param options: {doc, container, api, item (a catalog entry), qty, intro (text or
-   *   null), until (when the hold would end, from the shop's check, or null)}.
+   *   null), until (when the hold would end, from the shop's check, or null), demo (true
+   *   for a demo shop, whose form asks for a made-up name and number)}.
    */
-  constructor({ doc, container, api, item, qty, intro, until = null }) {
+  constructor({ doc, container, api, item, qty, intro, until = null, demo = false }) {
     this.doc = doc;
     this.container = container;
     this.api = api;
@@ -30,7 +31,7 @@ export class HoldForm {
       this.resolve = resolve;
       this.reject = reject;
     });
-    this.build(intro, until);
+    this.build(intro, until, demo);
   }
 
   /**
@@ -50,8 +51,9 @@ export class HoldForm {
    *
    * :param intro: A line about who asked, or null on the shop's own page.
    * :param until: When the hold would end, or null.
+   * :param demo: True for a demo shop.
    */
-  build(intro, until) {
+  build(intro, until, demo) {
     const doc = this.doc;
     const form = el(doc, "form", "hold-form");
     form.id = "hold-form";
@@ -68,6 +70,9 @@ export class HoldForm {
     }
     if (intro) {
       parts.push(el(doc, "p", "hold-intro", intro));
+    }
+    if (demo) {
+      parts.push(el(doc, "p", "hold-note", "Demo shop: use a made-up name and number."));
     }
     this.name = this.field(parts, "hold-name", "Name to give at the counter", { maxLength: 60, autocomplete: "name" });
     this.phone = this.field(parts, "hold-phone", "Mobile number", { maxLength: 16, autocomplete: "tel", type: "tel" });

@@ -55,6 +55,8 @@ export function shopProfile(place, profile) {
     timezone: DIRECTORY.area.timezone,
     hours: place.hours,
     verified: place.verified,
+    // A fictional shop left open to the public: its hold form asks for made-up details.
+    demo: profile.demo === true,
     page: place.page,
     network: place.agent.network,
     theme: profile.theme,

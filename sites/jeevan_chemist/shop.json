@@ -55,6 +55,7 @@
     "by": "Neem Chowk Chemists' Association (demo)",
     "ref": "DL-NC-0093 (demo)"
   },
+  "demo": true,
   "page": "http://localhost:8083/",
   "network": "http://localhost:8083/jeevan_chemist",
   "theme": "#047857",

@@ -1,6 +1,7 @@
 // Runs the whole Neem Chowk demo locally: NearShelf, the five shops (with their stock
 // APIs) and the parts catalogue, each on its own host name and port, as the Neem Chowk
-// directory names them. Stop them all with Ctrl+C.
+// directory names them. A shop nobody has changed for an hour starts again from its
+// billing export. Stop them all with Ctrl+C.
 //
 // Usage: node tools/dev.mjs   (or npm run dev)
 import { spawn } from "node:child_process";
@@ -31,7 +32,7 @@ function plan() {
     const folder = `sites/${place.id}`;
     const args = place.category === "parts_catalogue"
       ? [SERVE_SITE, folder, "--host", bind, "--port", port, ...(bind === "::1" ? [] : ["--open-as", network.hostname])]
-      : ["tools/serve-shop.mjs", folder, "--shop", place.id, "--host", bind, "--port", port, "--open-as", network.hostname, "--allow-reset"];
+      : ["tools/serve-shop.mjs", folder, "--shop", place.id, "--host", bind, "--port", port, "--open-as", network.hostname, "--allow-reset", "--idle-reset", "60"];
     sites.push({ name: place.name, folder, args, url: `${network.origin}/` });
   }
   return sites;

@@ -16,26 +16,30 @@ const ASHA = { name: "Asha Verma", phone: "98765 43221" };
  * A shop API over its bundled billing export, with a settable clock.
  *
  * :param id: The shop id.
- * :param options: {allowReset, extraCsvRows, clock}.
- * :return: {api, clock}, where clock.now can be changed.
+ * :param options: {allowReset, idleResetMinutes, extraCsvRows, clock}.
+ * :return: {api, clock, store}, where clock.now can be changed.
  */
-async function shop(id, { allowReset = false, extraCsvRows = "", clock = { now: FRIDAY_NIGHT } } = {}) {
+async function shop(id, { allowReset = false, idleResetMinutes, extraCsvRows = "", clock = { now: FRIDAY_NIGHT } } = {}) {
   const place = directory.places.find((entry) => entry.id === id);
   const text = await readFile(new URL(`../samples/${id}.csv`, import.meta.url), "utf8");
   const parsed = parseBillingCsv(text.trimEnd() + (extraCsvRows ? `\n${extraCsvRows}` : ""), place.category);
   assert.equal(parsed.ok, true, parsed.reason);
+  const store = new MemoryStore(initialState(parsed.items));
   const api = createShopApi({
     profile: { id, name: place.name, kind: place.category, timezone: directory.area.timezone, hours: place.hours },
     items: parsed.items,
-    store: new MemoryStore(initialState(parsed.items)),
+    store,
     clock: () => clock.now,
     allowReset,
+    idleResetMinutes,
   });
-  return { api, clock };
+  return { api, clock, store };
 }
 
 const get = (api, path, query = {}) => api.handle({ method: "GET", path, query });
 const post = (api, path, body) => api.handle({ method: "POST", path, body });
+const minutesAfter = (time, minutes) => new Date(time.getTime() + minutes * 60000);
+const qtyOf = async (api, itemId) => (await get(api, "/api/stock/all")).body.items.find((item) => item.id === itemId).qty;
 
 test("a stock answer gives the band, price, hold rule and time, never the count", async () => {
   const { api } = await shop("shanti_medical");
@@ -120,6 +124,18 @@ test("missed demand counts what people asked for that the shop could not give", 
   assert.deepEqual(body.missed.map(({ query, count, reason }) => ({ query, count, reason })), [
     { query: "unicorn tears", count: 2, reason: "not stocked" },
     { query: "ibuprofen syrup", count: 1, reason: "out of stock" },
+  ]);
+});
+
+test("missed demand keeps only the words that could name an item, never a phone number", async () => {
+  const { api } = await shop("bharat_auto_spares");
+  for (const q of ["Unicorn tears for 98765 43221, please!", "unicorn tears 9876543221", "+91-98765-43221 UNICORN TEARS", "9876543221", "Air filter for Zip 125 2019?"]) {
+    await get(api, "/api/stock", { q });
+  }
+  const { body } = await get(api, "/api/missed");
+  assert.deepEqual(body.missed.map(({ query, count, reason }) => ({ query, count, reason })), [
+    { query: "unicorn tears", count: 3, reason: "not stocked" },
+    { query: "air filter zip 125 2019", count: 1, reason: "out of stock" },
   ]);
 });
 
@@ -229,6 +245,57 @@ test("reset is off unless allowed, and restores the billing export when on", asy
   await post(open, "/api/sale", { itemId: "SM-1004", qty: 3 });
   assert.equal((await post(open, "/api/reset", {})).status, 200);
   assert.equal((await get(open, "/api/stock", { q: "ors" })).body.matches[0].availability, "limited");
+});
+
+test("idle reset is off unless set, and after that long without a change the shop starts again from its billing export", async () => {
+  const kept = await shop("shanti_medical");
+  await post(kept.api, "/api/sale", { itemId: "SM-1004", qty: 3 });
+  kept.clock.now = minutesAfter(FRIDAY_NIGHT, 7 * 24 * 60);
+  assert.equal(await qtyOf(kept.api, "SM-1004"), 0);
+
+  const { api, clock } = await shop("shanti_medical", { idleResetMinutes: 60 });
+  await post(api, "/api/sale", { itemId: "SM-1004", qty: 3 });
+  await post(api, "/api/holds", { itemId: "SM-1006", qty: 1, ...ASHA });
+  await get(api, "/api/stock", { q: "unicorn tears" });
+  // Exactly an hour later the shop is as it was left, and looking changes nothing.
+  clock.now = minutesAfter(FRIDAY_NIGHT, 60);
+  assert.equal(await qtyOf(api, "SM-1004"), 0);
+  assert.equal((await get(api, "/api/holds")).body.holds.length, 1);
+  assert.equal((await get(api, "/api/missed")).body.missed.length, 1);
+  // A second more, and the next visitor finds the shop as it began.
+  clock.now = new Date(minutesAfter(FRIDAY_NIGHT, 60).getTime() + 1000);
+  assert.equal(await qtyOf(api, "SM-1004"), 3);
+  assert.deepEqual((await get(api, "/api/holds")).body.holds, []);
+  assert.deepEqual((await get(api, "/api/missed")).body.missed, []);
+  const sale = await post(api, "/api/sale", { itemId: "SM-1004", qty: 1 });
+  assert.equal(sale.body.item.qty, 2);
+  assert.deepEqual((await get(api, "/api/holds")).body.holds, []);
+});
+
+test("every write stamps when the shop last changed, and reads do not", async () => {
+  const { api, clock, store } = await shop("night_owl_pharmacy", { allowReset: true });
+  const newestHold = async () => (await get(api, "/api/holds")).body.holds[0].code;
+  const writes = [
+    ["sale", () => post(api, "/api/sale", { itemId: "NO-202", qty: 1 })],
+    ["hold", () => post(api, "/api/holds", { itemId: "NO-202", qty: 1, ...ASHA })],
+    ["collect", async () => post(api, "/api/holds/collect", { code: await newestHold() })],
+    ["second hold", () => post(api, "/api/holds", { itemId: "NO-202", qty: 1, ...ASHA })],
+    ["release", async () => post(api, "/api/holds/release", { code: await newestHold() })],
+    ["missed demand", () => get(api, "/api/stock", { q: "unicorn tears" })],
+    ["reset", () => post(api, "/api/reset", {})],
+  ];
+  const reads = [["/api/stock", { q: "paracetamol" }], ["/api/stock/all"], ["/api/holds"], ["/api/holds/check", { itemId: "NO-202", qty: "1" }], ["/api/missed"]];
+  for (const [index, [name, write]] of writes.entries()) {
+    const writtenAt = minutesAfter(FRIDAY_NIGHT, 10 * (index + 1));
+    clock.now = writtenAt;
+    const { body } = await write();
+    assert.equal(body.ok, true, `${name}: ${body.reason}`);
+    clock.now = minutesAfter(writtenAt, 5);
+    for (const [path, query] of reads) {
+      await get(api, path, query);
+    }
+    assert.equal((await store.get()).changedAt, writtenAt.toISOString(), name);
+  }
 });
 
 test("unknown routes, wrong methods and bad bodies are refused", async () => {

@@ -2,12 +2,16 @@
 // API on the same origin, and stock that persists in a data file.
 // Run: node --test "shop-kit/tests/*.test.mjs"
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { startShopServer } from "../../tools/serve-shop.mjs";
+import { initialState } from "../api/shop-api.mjs";
+import { parseBillingCsv } from "../api/stock.mjs";
 
 /**
  * A minimal site folder with the public agent files the server must recognize.
@@ -130,4 +134,65 @@ test("stock survives a restart of the shop server", async (t) => {
   t.after(() => second.close());
   const answer = await (await fetch(new URL("api/stock?q=ors", second.url))).json();
   assert.equal(answer.matches[0].availability, "out_of_stock");
+});
+
+/**
+ * Start the shop server from its command line, as tools/dev.mjs does.
+ *
+ * :param args: The arguments after the script's path.
+ * :return: A promise of {url, stop()} once it says where it serves. It rejects with the
+ *   server's output when the server stops first.
+ */
+function serveFromCommandLine(args) {
+  const script = fileURLToPath(new URL("../../tools/serve-shop.mjs", import.meta.url));
+  const child = spawn(process.execPath, [script, ...args], { stdio: ["ignore", "pipe", "pipe"] });
+  const stop = () => new Promise((resolve) => {
+    if (child.exitCode !== null || child.signalCode !== null) {
+      resolve();
+      return;
+    }
+    child.once("exit", () => resolve());
+    child.kill();
+  });
+  return new Promise((resolve, reject) => {
+    let output = "";
+    const read = (chunk) => {
+      output += chunk;
+      const serving = output.match(/Serving .* at (http:\/\/\S+)/);
+      if (serving) {
+        resolve({ url: serving[1], stop });
+      }
+    };
+    child.stdout.on("data", read);
+    child.stderr.on("data", read);
+    child.once("exit", (code) => reject(new Error(`The shop server stopped with code ${code}: ${output.trim()}`)));
+  });
+}
+
+test("--idle-reset starts a shop nobody has changed for that long from its billing export", async (t) => {
+  const site = await fixtureSite();
+  const dataFile = path.join(await mkdtemp(path.join(os.tmpdir(), "nearshelf-data-")), "shanti_medical.json");
+  const items = parseBillingCsv(await readFile(new URL("../samples/shanti_medical.csv", import.meta.url), "utf8"), "pharmacy").items;
+  const saveSoldOut = (minutesAgo) => {
+    const state = initialState(items);
+    state.items.find((item) => item.id === "SM-1004").qty = 0;
+    state.changedAt = new Date(Date.now() - minutesAgo * 60000).toISOString();
+    return writeFile(dataFile, JSON.stringify(state));
+  };
+  await saveSoldOut(1);
+  const server = await serveFromCommandLine([site, "--shop", "shanti_medical", "--port", "0", "--data", dataFile, "--idle-reset", "60"]);
+  t.after(() => server.stop());
+  const orsLeft = async () => (await (await fetch(new URL("api/stock/all", server.url))).json()).items.find((item) => item.id === "SM-1004").qty;
+  assert.equal(await orsLeft(), 0);
+  await saveSoldOut(61);
+  assert.equal(await orsLeft(), 3);
+});
+
+test("--idle-reset takes a number of minutes above 0", async () => {
+  const site = await fixtureSite();
+  const dataFile = path.join(await mkdtemp(path.join(os.tmpdir(), "nearshelf-data-")), "shanti_medical.json");
+  for (const minutes of ["soon", "0"]) {
+    const started = serveFromCommandLine([site, "--shop", "shanti_medical", "--port", "0", "--data", dataFile, "--idle-reset", minutes]);
+    await assert.rejects(started.then((server) => server.stop()), /--idle-reset takes a number of minutes/, minutes);
+  }
 });
