@@ -53,19 +53,36 @@ function mobile(value) {
 }
 
 /**
- * What missed demand keeps of a shopper's words: only the words that could name an item,
- * so the dashboard never shows what anyone typed. Numbers long enough to be a phone, ID or
- * card number go: 7 or more digits in a row, or 10 or more typed in groups, such as
- * 98765 43221. Shorter groups stay, such as a model and year (zip 125 2019).
+ * What missed demand keeps of a shopper's words: the words left after stop words, so the
+ * dashboard never shows what anyone typed. Numbers long enough to be a phone, ID or card
+ * number go, however they were typed: any number of 7 or more digits, and any run of
+ * numbers next to each other with 10 or more digits in all, such as 98765 43221,
+ * 98765/43221 or 1234-5678-9012. Shorter runs stay, such as a model and year (zip 125 2019).
  *
  * :param text: The shopper's words.
  * :return: Such as "unicorn tears", or "" when no such words are left.
  */
 function missedWords(text) {
-  const withoutNumbers = text
-    .replace(/\d+(?:[\s().-]+\d+)+/g, (run) => (run.replace(/\D/g, "").length >= 10 ? " " : run))
-    .replace(/\d{7,}/g, " ");
-  return itemWords(withoutNumbers).join(" ");
+  const all = itemWords(text);
+  const kept = [];
+  const isNumber = (word) => /^\d+$/.test(word);
+  for (let start = 0; start < all.length;) {
+    if (!isNumber(all[start])) {
+      kept.push(all[start]);
+      start += 1;
+      continue;
+    }
+    let end = start;
+    while (end < all.length && isNumber(all[end])) {
+      end += 1;
+    }
+    const run = all.slice(start, end);
+    if (run.join("").length < 10) {
+      kept.push(...run.filter((number) => number.length < 7));
+    }
+    start = end;
+  }
+  return kept.join(" ");
 }
 
 /**
