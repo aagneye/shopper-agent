@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Try the demo · NearShelf</title>
+  <meta name="description" content="Try NearShelf in three steps: ask for a medicine, watch a counter sale change the answer, and see the shop's side. Every Neem Chowk shop is its own website with its own agent.">
+  <meta name="theme-color" content="#0f5f4f">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="NearShelf home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect x="3" y="5" width="26" height="22" rx="5" fill="currentColor"></rect>
+        <path d="M8 14h16M8 21h16" stroke="#f6f4ee" stroke-width="2.4" stroke-linecap="round"></path>
+        <circle cx="12" cy="10.5" r="2" fill="#f2b56b"></circle>
+        <circle cx="20" cy="17.5" r="2" fill="#f2b56b"></circle>
+      </svg>
+      <span>NearShelf</span>
+    </a>
+    <nav class="topnav" aria-label="Demo guide">
+      <a href="#try">Try it</a>
+      <a href="#sites">The websites</a>
+      <a href="#notes">Good to know</a>
+      <a href="./">Open NearShelf</a>
+    </nav>
+  </header>
+
+  <main class="guide">
+    <section class="guide-intro" aria-labelledby="guide-heading">
+      <p class="eyebrow">Neem Chowk · a demo neighbourhood</p>
+      <h1 id="guide-heading">Try the demo in 3 steps</h1>
+      <p class="lede">NearShelf is a shopper's own agent. Every shop in Neem Chowk has its own website with its own agent, answering from the shop's live stock, and NearShelf's agent asks them for you. Each site below is a separate website at its own address. Nothing needs an account.</p>
+    </section>
+
+    <section id="try" class="panel guide-panel" aria-labelledby="try-heading">
+      <h2 id="try-heading">Try it</h2>
+      <ol class="guide-steps">
+        <li>
+          <h3>Ask for a medicine</h3>
+          <p>On <a href="./">NearShelf</a>, click <strong>Children's paracetamol syrup</strong>. Your agent skips shops that are closed and asks the open ones one at a time, nearest first. The chat shows each shop it checks and how much that shop can give.</p>
+          <p>Press the <strong>Hold</strong> button in the chat. The shop's own window opens: type a made-up name and number and choose a pickup time there, and the hold code lands in My holds. Your agent never sees your name or number.</p>
+        </li>
+        <li>
+          <h3>Watch a sale change the answer</h3>
+          <p>Open <a href="http://localhost:8081/counter.html">Shanti Medical's counter</a> in a second window and bill <strong>ORS sachets</strong> until none are left. Then ask NearShelf for ORS sachets again: Shanti now answers out of stock, and your agent shows who still has it.</p>
+          <p>Or ask on <a href="http://localhost:8081/">Shanti Medical's own page</a>: its agent offers to ask its partner shop, Night Owl Pharmacy.</p>
+        </li>
+        <li>
+          <h3>See the shop's side</h3>
+          <p>Open <a href="http://localhost:8081/dashboard.html">Shanti Medical's dashboard</a>. Your hold is there, with the name and phone masked. Mark it <strong>Collected</strong> (billed) or <strong>Release</strong> it (back on the shelf). Missed demand lists what people asked for that the shop didn't have.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="sites" class="panel guide-panel" aria-labelledby="sites-heading">
+      <h2 id="sites-heading">The websites</h2>
+      <p class="muted">Seven separate websites. The shopkeeper pages are open to everyone because the shops are fictional; a real shop would keep them behind its own sign-in.</p>
+      <div class="table-wrap">
+        <table class="site-table">
+          <thead>
+            <tr><th scope="col">Website</th><th scope="col">What it is</th><th scope="col">Open it</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">NearShelf</th>
+              <td>The shopper's own agent: chat, results board and holds</td>
+              <td><a href="./">Page</a> · <a href="agent-manifest.json">Agent manifest</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Shanti Medical</th>
+              <td>Pharmacy, 9 am to 11 pm. Partner: Night Owl</td>
+              <td><a href="http://localhost:8081/">Page</a> · <a href="http://localhost:8081/counter.html">Counter</a> · <a href="http://localhost:8081/dashboard.html">Dashboard</a> · <a href="http://localhost:8081/agent-manifest.json">Agent manifest</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Night Owl Pharmacy</th>
+              <td>Pharmacy, open 24 hours. Partner: Shanti</td>
+              <td><a href="http://[::1]:8082/">Page</a> · <a href="http://[::1]:8082/counter.html">Counter</a> · <a href="http://[::1]:8082/dashboard.html">Dashboard</a> · <a href="http://[::1]:8082/agent-manifest.json">Agent manifest</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Jeevan Chemist</th>
+              <td>Pharmacy, 8:30 am to 9 pm (Sunday 9 am to 2 pm). Partner: Night Owl</td>
+              <td><a href="http://localhost:8083/">Page</a> · <a href="http://localhost:8083/counter.html">Counter</a> · <a href="http://localhost:8083/dashboard.html">Dashboard</a> · <a href="http://localhost:8083/agent-manifest.json">Agent manifest</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Bharat Auto Spares</th>
+              <td>Parts dealer, 10 am to 8 pm, closed Sunday. Partner: Speedline</td>
+              <td><a href="http://localhost:8084/">Page</a> · <a href="http://localhost:8084/counter.html">Counter</a> · <a href="http://localhost:8084/dashboard.html">Dashboard</a> · <a href="http://localhost:8084/agent-manifest.json">Agent manifest</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Speedline Moto Parts</th>
+              <td>Parts dealer, genuine and compatible parts, 9:30 am to 9:30 pm. Partner: Bharat</td>
+              <td><a href="http://[::1]:8085/">Page</a> · <a href="http://[::1]:8085/counter.html">Counter</a> · <a href="http://[::1]:8085/dashboard.html">Dashboard</a> · <a href="http://[::1]:8085/agent-manifest.json">Agent manifest</a></td>
+            </tr>
+            <tr>
+              <th scope="row">Vayu Parts Catalogue</th>
+              <td>The maker's catalogue: the exact part number for a vehicle</td>
+              <td><a href="http://[::1]:8086/">Page</a> · <a href="http://[::1]:8086/agent-manifest.json">Agent manifest</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="notes" class="panel guide-panel" aria-labelledby="notes-heading">
+      <h2 id="notes-heading">Good to know</h2>
+      <ul class="guide-notes">
+        <li>Everything here is fictional: the neighbourhood, the shops, their licences, brands and stock.</li>
+        <li>Shops follow real India time (IST). Night Owl Pharmacy is open 24 hours, so a pharmacy can always answer. The demo time in NearShelf's Your details changes only which shops NearShelf counts as open.</li>
+        <li>For a hold, use a made-up name and number, such as 98765 43210.</li>
+        <li>Every shop dashboard has a <strong>Reset demo stock</strong> button. Stock also resets itself after 60 minutes with no activity.</li>
+        <li>The hold opens in the shop's own window. If your browser blocks it, allow pop-ups for NearShelf.</li>
+        <li>No account is needed. The assistant runs in your browser, on the AI model shown in AI model settings, where you can also use your own provider.</li>
+        <li>NearShelf never gives medical advice. In an emergency, call 112.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><strong>Demo.</strong> Neem Chowk is a fictional neighbourhood. NearShelf follows the <a href="https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md">open agentic web specification</a>.</p>
+  </footer>
+</body>
+</html>

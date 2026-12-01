@@ -31,11 +31,12 @@ Add the shop to the area's places directory (`sites/nearshelf/directory/neem-cho
   "id": "shanti_medical",
   "tagline": "The family chemist on Gandhi Road, open till 11 every night.",
   "theme": "#9a3412",
-  "partners": ["night_owl_pharmacy"]
+  "partners": ["night_owl_pharmacy"],
+  "demo": true
 }
 ```
 
-`partners` are the shops its agent may suggest when it is out of an item, always after the visitor agrees.
+`partners` are the shops its agent may suggest when it is out of an item, always after the visitor agrees. `demo` marks a fictional shop that is open to the public: its hold form asks visitors for a made-up name and number. Leave it out for a real shop.
 
 ## 3. Generate the site
 

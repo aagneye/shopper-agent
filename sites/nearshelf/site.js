@@ -27,6 +27,17 @@ export class AssistantMount {
   static checks = new Map();
 
   /**
+   * How long a request just sent counts as starting. The chat checks its model before the
+   * turn begins, and a second click in that time would start a second turn.
+   */
+  static SEND_GRACE_MS = 4000;
+
+  /**
+   * Until when (epoch ms) the last request sent from the page counts as starting.
+   */
+  static sentUntil = 0;
+
+  /**
    * Boot the runtime, report the result in the status line, and let the page's search
    * form hand requests to the chat.
    *
@@ -100,10 +111,25 @@ export class AssistantMount {
     if (!input || !send || send.disabled || AssistantMount.needsKey()) {
       return false;
     }
+    // One request at a time. While a turn runs, the chat takes new text as guidance for it,
+    // and a request sent moments ago is still starting: either way this one would mix in.
+    if (AssistantMount.turnActive() || Date.now() < AssistantMount.sentUntil) {
+      return "busy";
+    }
+    AssistantMount.sentUntil = Date.now() + AssistantMount.SEND_GRACE_MS;
     input.value = text;
     send.click();
     document.querySelector("#assistant").scrollIntoView({ behavior: "smooth", block: "start" });
     return true;
+  }
+
+  /**
+   * True while the chat is running a turn, as the runtime marks its input bar.
+   *
+   * :return: Whether a turn is running.
+   */
+  static turnActive() {
+    return document.querySelector('.ns-inputbar[data-turn-active="true"]') !== null;
   }
 
   /**

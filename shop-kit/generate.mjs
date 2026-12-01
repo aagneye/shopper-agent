@@ -58,6 +58,8 @@ export function shopProfile(place, profile) {
     timezone: DIRECTORY.area.timezone,
     hours: place.hours,
     verified: place.verified,
+    // A fictional shop left open to the public: its hold form asks for made-up details.
+    demo: profile.demo === true,
     page: place.page,
     network: place.agent.network,
     theme: profile.theme,
@@ -158,6 +160,8 @@ export function generateShop(id) {
     ADDRESS: shop.address,
     MEDICINE_LINK: shop.kind === "pharmacy" ? '      <a href="#medicines">Scan prescription</a>\n' : "",
     MEDICINE_LIST: shop.kind === "pharmacy" ? MEDICINE_LIST : "",
+    // The Neem Chowk demo guide on NearShelf, linked from every shop page.
+    GUIDE: new URL("demo.html", shop.nearshelf).href,
   };
   copyTemplate(TEMPLATE, out, values);
   if (shop.kind === "pharmacy") {

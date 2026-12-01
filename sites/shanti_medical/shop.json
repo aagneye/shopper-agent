@@ -55,6 +55,7 @@
     "by": "Neem Chowk Chemists' Association (demo)",
     "ref": "DL-NC-0142 (demo)"
   },
+  "demo": true,
   "page": "http://localhost:8081/",
   "network": "http://localhost:8081/shanti_medical",
   "theme": "#9a3412",

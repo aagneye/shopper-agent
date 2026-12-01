@@ -6,7 +6,7 @@
 // numbers stay in the holds list, masked for the dashboard.
 import { areaNow, parseHHMM } from "../../sites/nearshelf/js/clock.js";
 import { DAYS, openState } from "../../sites/nearshelf/js/directory.js";
-import { band, formatRupees, holdKind, parseBillingCsv, searchStock, supplyOf } from "./stock.mjs";
+import { band, formatRupees, holdKind, itemWords, parseBillingCsv, searchStock, supplyOf } from "./stock.mjs";
 
 const MOST_PER_SALE = 50;
 const MOST_LINES_PER_BILL = 30;
@@ -60,6 +60,39 @@ function mobile(value) {
 }
 
 /**
+ * What missed demand keeps of a shopper's words: the words left after stop words, so the
+ * dashboard never shows what anyone typed. Numbers long enough to be a phone, ID or card
+ * number go, however they were typed: any number of 7 or more digits, and any run of
+ * numbers next to each other with 10 or more digits in all, such as 98765 43221,
+ * 98765/43221 or 1234-5678-9012. Shorter runs stay, such as a model and year (zip 125 2019).
+ *
+ * :param text: The shopper's words.
+ * :return: Such as "unicorn tears", or "" when no such words are left.
+ */
+function missedWords(text) {
+  const all = itemWords(text);
+  const kept = [];
+  const isNumber = (word) => /^\d+$/.test(word);
+  for (let start = 0; start < all.length;) {
+    if (!isNumber(all[start])) {
+      kept.push(all[start]);
+      start += 1;
+      continue;
+    }
+    let end = start;
+    while (end < all.length && isNumber(all[end])) {
+      end += 1;
+    }
+    const run = all.slice(start, end);
+    if (run.join("").length < 10) {
+      kept.push(...run.filter((number) => number.length < 7));
+    }
+    start = end;
+  }
+  return kept.join(" ");
+}
+
+/**
  * A refusal: nothing changed, and the reason says why.
  *
  * :param field: The field at fault.
@@ -100,11 +133,37 @@ function minutesUntilClose(hours, now) {
  * Create the API for one shop.
  *
  * :param options: {profile: {id, name, kind, timezone, hours}, items, store, clock,
- *   allowReset}. The store has get() and set(state), sync or async; clock returns a Date.
+ *   allowReset, idleResetMinutes}. The store has get() and set(state), sync or async; clock
+ *   returns a Date. With idleResetMinutes, a request that comes more than that many minutes
+ *   after the last change starts from the billing export again.
  * :return: {handle(request)}, where request is {method, path, query, body} and the
  *   promise resolves to {status, body}.
  */
-export function createShopApi({ profile, items, store, clock = () => new Date(), allowReset = false }) {
+export function createShopApi({ profile, items, store, clock = () => new Date(), allowReset = false, idleResetMinutes = null }) {
+  /**
+   * The state a request starts from: the saved one, or the billing export again when the
+   * shop has been left alone for longer than its idle reset, so a demo shop left open to
+   * the public is fresh for the next visitor.
+   *
+   * :return: A promise of the state.
+   */
+  async function load() {
+    const state = await store.get();
+    const idle = idleResetMinutes && state.changedAt && clock().getTime() - Date.parse(state.changedAt) > idleResetMinutes * 60000;
+    return idle ? initialState(items) : state;
+  }
+
+  /**
+   * Save a changed state, stamped with when it changed.
+   *
+   * :param state: The new state.
+   * :return: A promise that settles once it is saved.
+   */
+  async function save(state) {
+    state.changedAt = clock().toISOString();
+    await store.set(state);
+  }
+
   const now = () => areaNow(clock(), profile.timezone, null);
   const timeOf = (iso) => areaNow(new Date(iso), profile.timezone, null).time;
   // A hold is active until it is collected, released or past its time.
@@ -120,11 +179,11 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
 
   /**
    * GET /api/stock?q=&amount=&unit=: bands for the items a shopper's words mean, and a missed-demand
-   * entry when nothing that matches fully is on the shelf. With an amount, each match also
-   * says how much of that amount the shop can give.
+   * entry, of the words that could name an item, when nothing that matches fully is on the
+   * shelf. With an amount, each match also says how much of that amount the shop can give.
    */
   async function stock({ query }) {
-    const state = await store.get();
+    const state = await load();
     const text = clean(query.q).slice(0, 80);
     const amount = query.amount === undefined ? null : Number(query.amount);
     const unit = query.unit === "packs" ? "packs" : "tablets";
@@ -150,10 +209,11 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
       };
     });
     const full = matches.filter((entry) => entry.match === "full");
-    if (!full.some((entry) => entry.availability !== "out_of_stock")) {
-      state.missed.push({ query: text, reason: full.length ? "out of stock" : "not stocked", at: clock().toISOString() });
+    const asked = missedWords(text);
+    if (asked && !full.some((entry) => entry.availability !== "out_of_stock")) {
+      state.missed.push({ query: asked, reason: full.length ? "out of stock" : "not stocked", at: clock().toISOString() });
       state.missed.splice(0, Math.max(0, state.missed.length - MOST_LOGGED));
-      await store.set(state);
+      await save(state);
     }
     return { status: 200, body: { ok: true, query: text, asOf: now().time, matches } };
   }
@@ -162,7 +222,7 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
    * GET /api/stock/all: the shopkeeper's view, with exact counts and holds.
    */
   async function stockAll() {
-    const state = await store.get();
+    const state = await load();
     return { status: 200, body: { ok: true, asOf: now().time, items: state.items.map((item) => shopkeeperItem(state, item)) } };
   }
 
@@ -170,7 +230,7 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
    * POST /api/sale {itemId, qty}: bill at the counter. Held units cannot be sold.
    */
   async function sale({ body }) {
-    const state = await store.get();
+    const state = await load();
     const item = state.items.find((entry) => entry.id === body.itemId);
     if (!item) {
       return refuse("itemId", "That item is not sold here.");
@@ -186,7 +246,7 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
     item.qty -= body.qty;
     state.sales.push({ itemId: item.id, qty: body.qty, at: clock().toISOString() });
     state.sales.splice(0, Math.max(0, state.sales.length - MOST_LOGGED));
-    await store.set(state);
+    await save(state);
     return { status: 200, body: { ok: true, item: shopkeeperItem(state, item) } };
   }
 
@@ -203,7 +263,7 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
     if (lines.length > MOST_LINES_PER_BILL) {
       return refuse("lines", `Bill up to ${MOST_LINES_PER_BILL} lines at a time.`);
     }
-    const state = await store.get();
+    const state = await load();
     const wanted = new Map();
     for (const line of lines) {
       const item = state.items.find((entry) => entry.id === (line && line.itemId));
@@ -238,7 +298,7 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
       billed.push({ itemId, name: item.name, detail: item.detail, qty, price: formatRupees(item.mrp), amount: formatRupees(item.mrp * qty) });
     }
     state.sales.splice(0, Math.max(0, state.sales.length - MOST_LOGGED));
-    await store.set(state);
+    await save(state);
     return {
       status: 200,
       body: {
@@ -260,7 +320,7 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
     if (!lines || lines.length === 0 || lines.length > MOST_LINES_PER_LIST) {
       return refuse("lines", `Send 1 to ${MOST_LINES_PER_LIST} items.`);
     }
-    const state = await store.get();
+    const state = await load();
     const answers = [];
     const seen = new Set();
     let total = 0;
@@ -373,7 +433,7 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
    * hold form can give the shop's reason before it asks for anyone's details.
    */
   async function checkHold({ query }) {
-    const state = await store.get();
+    const state = await load();
     const more = String(query.more ?? "").split(",").filter(Boolean).map((part) => {
       const [id, count] = part.split(":");
       return { itemId: id, qty: Number(count) };
@@ -455,7 +515,7 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
    * shopper's details, which stay here; the answer has only the code and what is held.
    */
   async function createHold({ body }) {
-    const state = await store.get();
+    const state = await load();
     const requestId = body.requestId ?? null;
     if (requestId !== null && (typeof requestId !== "string" || !/^[A-Za-z0-9-]{8,100}$/.test(requestId))) {
       return refuse("requestId", "Send a request id of 8 to 100 letters, digits or dashes.");
@@ -502,7 +562,7 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
     };
     state.holds.push(hold);
     state.holds.splice(0, Math.max(0, state.holds.length - MOST_LOGGED));
-    await store.set(state);
+    await save(state);
     return holdAnswer(hold, state.items);
   }
 
@@ -510,7 +570,7 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
    * GET /api/holds: the dashboard's list, newest first, with names and phones masked.
    */
   async function listHolds() {
-    const state = await store.get();
+    const state = await load();
     const holds = [...state.holds].reverse().map((hold) => ({
       code: hold.code,
       item: hold.item,
@@ -554,7 +614,7 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
    * billed and the hold ends in one step, so the counter never has to sell held units.
    */
   async function collectHold({ body }) {
-    const state = await store.get();
+    const state = await load();
     const found = heldHold(state, body.code, "Bill it at the counter if it is still on the shelf.");
     if (found.refusal) {
       return found.refusal;
@@ -571,7 +631,7 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
       state.sales.push({ itemId: item.id, qty, at: hold.endedAt, hold: hold.code });
     }
     state.sales.splice(0, Math.max(0, state.sales.length - MOST_LOGGED));
-    await store.set(state);
+    await save(state);
     return {
       status: 200,
       body: { ok: true, code: hold.code, summary: `${hold.code} collected: billed ${listText(hold)}.`, item: shopkeeperItem(state, lines[0].item) },
@@ -583,7 +643,7 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
    * on the shelf before the hold would end.
    */
   async function releaseHold({ body }) {
-    const state = await store.get();
+    const state = await load();
     const found = heldHold(state, body.code, "Its units are already back on the shelf.");
     if (found.refusal) {
       return found.refusal;
@@ -591,7 +651,7 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
     const { hold } = found;
     hold.outcome = "released";
     hold.endedAt = clock().toISOString();
-    await store.set(state);
+    await save(state);
     return { status: 200, body: { ok: true, code: hold.code, summary: `${hold.code} released: ${listText(hold)} back on the shelf.` } };
   }
 
@@ -599,7 +659,7 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
    * GET /api/missed: what people asked for that the shop could not give, most asked first.
    */
   async function listMissed() {
-    const state = await store.get();
+    const state = await load();
     const groups = new Map();
     for (const entry of state.missed) {
       const key = entry.query.toLowerCase();
@@ -643,7 +703,7 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
     if (parsed.items.length > MOST_IMPORT_ITEMS) {
       return refuse("csv", "That file is too large. Export up to 5,000 items at a time.");
     }
-    const state = await store.get();
+    const state = await load();
     const byCode = new Map(state.items.map((item) => [item.id.toLowerCase(), item]));
     const inFile = new Set();
     const changed = [];
@@ -684,7 +744,7 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
     const answer = { ok: true, applied: false, changed, added, missing, unchanged, warnings };
     if (body.apply === true) {
       state.items = next;
-      await store.set(state);
+      await save(state);
       answer.applied = true;
     }
     return { status: 200, body: answer };
@@ -697,7 +757,7 @@ export function createShopApi({ profile, items, store, clock = () => new Date(),
     if (!allowReset) {
       return { status: 403, body: { ok: false, reason: "Reset is turned off." } };
     }
-    await store.set(initialState(items));
+    await save(initialState(items));
     return { status: 200, body: { ok: true } };
   }
 

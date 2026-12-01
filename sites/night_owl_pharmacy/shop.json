@@ -55,6 +55,7 @@
     "by": "Neem Chowk Chemists' Association (demo)",
     "ref": "DL-NC-0177 (demo)"
   },
+  "demo": true,
   "page": "http://[::1]:8082/",
   "network": "http://[::1]:8082/night_owl_pharmacy",
   "theme": "#3730a3",

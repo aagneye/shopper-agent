@@ -85,6 +85,7 @@ export class ShopperPage {
       event.preventDefault();
       this.handleAsk();
     });
+    // An example asks in one click, as if the shopper typed it and pressed Ask around.
     for (const [id, example] of Object.entries(CHIPS)) {
       this.el[id].addEventListener("click", () => {
         this.el["need-input"].value = example.need;
@@ -92,6 +93,7 @@ export class ShopperPage {
         this.el["need-amount"].value = example.amount || "";
         this.showAmountField();
         this.el["need-status"].textContent = "";
+        this.handleAsk();
       });
     }
     this.el["need-category"].addEventListener("change", () => this.showAmountField());
@@ -156,7 +158,7 @@ export class ShopperPage {
       return false;
     }
     const request = composeListRequest(this.scanned, Boolean(this.el["need-open-now"].checked));
-    const sent = typeof this.onAsk === "function" && this.onAsk(request);
+    const sent = typeof this.onAsk === "function" && this.onAsk(request) === true;
     this.el["need-status"].textContent = sent
       ? "Asking nearby pharmacies, one at a time. Watch the chat."
       : "The chat cannot take this now. Wait for its answer or check AI model settings, then try again.";
@@ -717,7 +719,12 @@ export class ShopperPage {
       return;
     }
     const request = composeRequest({ need, category, openNow, amount, written: typed });
-    if (typeof this.onAsk === "function" && this.onAsk(request)) {
+    const sent = typeof this.onAsk === "function" ? this.onAsk(request) : false;
+    if (sent === "busy") {
+      status.textContent = "Your agent is still working on your last request. Ask again when it has answered.";
+      return;
+    }
+    if (sent) {
       status.textContent = `${amount?.how ? `${amount.label}: ${amount.how}. ` : ""}Asking nearby shops, one at a time. Watch the chat.`;
       return;
     }

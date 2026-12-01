@@ -49,6 +49,7 @@
     "by": "Neem Chowk Traders' Association (demo)",
     "ref": "GST-NC-2219 (demo)"
   },
+  "demo": true,
   "page": "http://localhost:8084/",
   "network": "http://localhost:8084/bharat_auto_spares",
   "theme": "#1d4ed8",

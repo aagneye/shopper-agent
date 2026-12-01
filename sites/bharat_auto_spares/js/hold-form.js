@@ -13,9 +13,10 @@ export class HoldForm {
    * :param options: {doc, container, api, item (a catalog entry), qty, more
    *   (further [{itemId, qty, item}] for the same hold), intro (text or
    *   null), until (when the hold would end, from the shop's check, or null), pickups (the
-   *   pickup times to offer, [{value, label}], from the shop's check)}.
+   *   pickup times to offer, [{value, label}], from the shop's check), demo (true for a demo
+   *   shop, whose form asks for a made-up name and number)}.
    */
-  constructor({ doc, container, api, item, qty, more = [], intro, until = null, pickups = [] }) {
+  constructor({ doc, container, api, item, qty, more = [], intro, until = null, pickups = [], demo = false }) {
     this.doc = doc;
     this.container = container;
     this.api = api;
@@ -33,7 +34,7 @@ export class HoldForm {
       this.resolve = resolve;
       this.reject = reject;
     });
-    this.build(intro, until, pickups);
+    this.build(intro, until, pickups, demo);
   }
 
   /**
@@ -54,8 +55,9 @@ export class HoldForm {
    * :param intro: A line about who asked, or null on the shop's own page.
    * :param until: When the hold would end, or null.
    * :param pickups: The pickup times to offer.
+   * :param demo: True for a demo shop.
    */
-  build(intro, until, pickups) {
+  build(intro, until, pickups, demo) {
     const doc = this.doc;
     const form = el(doc, "form", "hold-form");
     form.id = "hold-form";
@@ -76,6 +78,9 @@ export class HoldForm {
     }
     if (intro) {
       parts.push(el(doc, "p", "hold-intro", intro));
+    }
+    if (demo) {
+      parts.push(el(doc, "p", "hold-note", "Demo shop: use a made-up name and number."));
     }
     this.name = this.field(parts, "hold-name", "Name to give at the counter", { maxLength: 60, autocomplete: "name" });
     this.phone = this.field(parts, "hold-phone", "Mobile number", { maxLength: 16, autocomplete: "tel", type: "tel" });

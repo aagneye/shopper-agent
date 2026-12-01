@@ -68,7 +68,7 @@ p { margin: 0 0 12px; }
 /* Top bar */
 .topbar {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  max-width: 1240px; margin: 0 auto; padding: 18px 24px;
+  max-width: 1360px; margin: 0 auto; padding: 18px 24px;
 }
 .brand {
   display: inline-flex; align-items: center; gap: 10px;
@@ -79,39 +79,34 @@ p { margin: 0 0 12px; }
 .topnav a { color: var(--ink-soft); text-decoration: none; }
 .topnav a:hover { color: var(--brand); text-decoration: underline; }
 
-main { max-width: 1240px; margin: 0 auto; padding: 0 24px 48px; }
+main { max-width: 1360px; margin: 0 auto; padding: 0 24px 48px; }
 
-/* Hero */
-.hero {
-  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: end;
-  padding: 28px 0 32px;
-}
+/* Hero: one short line, so the chat starts high on the screen. */
+.hero { padding: 16px 0 14px; }
 .eyebrow {
-  display: inline-block; margin-bottom: 14px; padding: 4px 12px; border-radius: 999px;
+  display: inline-block; margin-bottom: 8px; padding: 4px 12px; border-radius: 999px;
   background: var(--brand-tint); color: var(--brand-deep); font-weight: 600; font-size: 0.85rem;
 }
-.hero h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); font-weight: 800; color: var(--ink); }
+.hero h1 { font-size: clamp(1.45rem, 2.6vw, 2.1rem); font-weight: 800; color: var(--ink); margin: 0 0 4px; }
 .lede { font-size: 1.1rem; color: var(--ink-soft); max-width: 36em; }
 .clock-line { color: var(--muted); font-size: 0.92rem; margin: 0; }
 
-.need-form {
-  background: var(--card); border: 1px solid var(--line); border-radius: 18px;
-  padding: 22px; box-shadow: var(--shadow);
-}
-.need-label { display: block; font-weight: 700; font-size: 1.05rem; margin-bottom: 8px; }
+/* The request box opens the chat card: what you need, how much, the kind of shop and Ask
+   around on one row, examples and the prescription scan under it. */
+.need-form { margin: 12px 0 6px; }
+.need-label { display: block; font-weight: 700; font-size: 1rem; margin-bottom: 6px; }
 #need-input, #need-amount {
-  width: 100%; font: inherit; font-size: 1.05rem; padding: 12px 14px;
+  flex: 1 1 260px; min-width: 0; font: inherit; font-size: 1.05rem; padding: 11px 14px;
   border: 1.5px solid var(--line); border-radius: 12px; background: #fffdf8;
 }
-#need-amount { margin-top: 10px; }
+#need-amount { flex-basis: 180px; }
 #need-amount[hidden] { display: none; }
 #need-input:focus, #need-amount:focus { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px var(--brand-tint); }
-.need-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 12px; }
-.need-row select {
+.need-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.need-bar select {
   font: inherit; padding: 9px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff;
 }
 .check { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-soft); }
-.need-row .primary { margin-left: auto; }
 
 button { font: inherit; cursor: pointer; }
 .primary {
@@ -132,7 +127,7 @@ button { font: inherit; cursor: pointer; }
 .form-status { min-height: 1.4em; margin: 10px 0 0; color: var(--accent); font-size: 0.92rem; }
 .form-status:empty { min-height: 0; margin: 0; }
 
-.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .chips-label { color: var(--muted); font-size: 0.9rem; }
 .chip {
   background: var(--paper); border: 1px solid var(--line); border-radius: 999px;
@@ -246,13 +241,33 @@ button { font: inherit; cursor: pointer; }
   display: grid; place-items: center; font-weight: 800;
 }
 
-.footer { max-width: 1240px; margin: 0 auto; padding: 0 24px 40px; color: var(--muted); font-size: 0.875rem; }
+/* Demo guide (demo.html) */
+.guide { max-width: 960px; }
+.guide-intro { padding: 24px 0 8px; }
+.guide-intro h1 { font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 800; margin: 0 0 8px; }
+.guide-panel { margin-top: 18px; }
+.guide-panel h2 { margin-top: 0; }
+.guide-steps { margin: 0; padding-left: 1.4em; display: grid; gap: 14px; }
+.guide-steps h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.guide-steps p { margin: 0 0 6px; color: var(--ink-soft); }
+.guide-notes { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; color: var(--ink-soft); }
+.table-wrap { overflow-x: auto; }
+.site-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.site-table th, .site-table td { text-align: left; vertical-align: top; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+.site-table thead th { font-size: 0.85rem; color: var(--muted); }
+.site-table tbody th { white-space: nowrap; }
+.eyebrow-link { text-decoration: none; }
+.eyebrow-link:hover { text-decoration: underline; }
+
+.footer { max-width: 1360px; margin: 0 auto; padding: 0 24px 40px; color: var(--muted); font-size: 0.875rem; }
 
 /* Assistant layout (from the agentify-website template, in NearShelf's colors). */
 .assistant { margin-top: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
 .assistant > p { color: var(--ink-soft); }
-.assistant-note { font-size: 0.875rem; color: var(--muted) !important; }
-#assistant-status { font-size: 0.875rem; color: var(--accent); }
+.assistant-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+.assistant-head h2 { margin: 0; }
+.assistant-lede { margin: 0; color: var(--muted); font-size: 0.92rem; }
+#assistant-status { font-size: 0.875rem; color: var(--accent); margin: 4px 0 0; }
 
 /* The runtime reads these variables for its chat, settings and agent panels. White text
    sits on --ns-primary and --ns-accent, so both keep at least 4.5:1 contrast with white. */
@@ -272,12 +287,16 @@ button { font: inherit; cursor: pointer; }
   display: grid;
   grid-template-columns: minmax(0, 1fr) 220px;
   gap: 16px;
-  margin-top: 16px;
+  margin-top: 10px;
 }
 
 /* Set the height once the runtime has mounted the chat, so a failed load leaves no
-   empty box. */
-#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 640px; }
+   empty box. Asking scrolls this card to the top of the screen; the chat then fills the
+   rest of it, like a chat app, and scrolls inside. The agents panel matches it. */
+#agent-app { --chat-height: clamp(360px, calc(100vh - 300px), 620px); }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: var(--chat-height); }
+#agent-app.ns-composed-app [data-ns-slot="agents"] { height: var(--chat-height); overflow: auto; }
+#agent-app [data-ns-slot="chat"] > .ns-chat { min-height: 0; }
 /* Keep --ns-msgbg different from --ns-bg, or bot replies lose their bubble. */
 #agent-app .ns-chat { background: var(--ns-bg); }
 
@@ -331,11 +350,12 @@ body > dialog button { margin-right: 8px; }
   .topbar { padding: 14px 16px; flex-wrap: wrap; }
   main { padding: 0 16px 40px; }
   .footer { padding: 0 16px 32px; }
-  .hero { grid-template-columns: 1fr; gap: 20px; padding-top: 12px; }
-  .need-row .primary { margin-left: 0; width: 100%; }
+  .hero { padding-top: 12px; }
+  .need-bar .primary { width: 100%; }
   .details-grid, .steps { grid-template-columns: 1fr; }
   .assistant-panels { grid-template-columns: 1fr; }
-  #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 560px; }
+  #agent-app { --chat-height: clamp(360px, 70vh, 560px); }
+  #agent-app.ns-composed-app [data-ns-slot="agents"] { height: auto; max-height: 260px; }
   .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
   .assistant-review dd { margin-bottom: 8px; }
 }

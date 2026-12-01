@@ -226,6 +226,8 @@ The referral pair (Shanti on `localhost` → Night Owl on `[::1]`) also uses sep
 
 ## 7. Demo plan (2-minute video, narrated by you)
 
+> **Replaced by `2026-11-22-demo.md`.** Decided on 2026-11-22: separate sites with a guide page, a chat-first NearShelf screen, and the shop kit shown in the video. The table below is the first draft, kept for history.
+
 | Time | Shot | What must already work |
 |---|---|---|
 | 0:00–0:15 | Hook: "Bhaiya, hai kya?" Phoning shops at night | — |

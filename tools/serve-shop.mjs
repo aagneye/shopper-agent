@@ -3,7 +3,10 @@
 //
 // Usage:
 //   node tools/serve-shop.mjs <site folder> --shop <id> [--host 127.0.0.1] [--port 8081]
-//        [--open-as localhost] [--data .data/<id>.json] [--allow-reset]
+//        [--open-as localhost] [--data .data/<id>.json] [--allow-reset] [--idle-reset <minutes>]
+//
+// With --idle-reset, a shop nobody has changed for that many minutes starts again from its
+// billing export, so a demo shop left open to the public is fresh for the next visitor.
 //
 // Only the public agent files get Access-Control-Allow-Origin: *. The API answers its own
 // origin only: the shop's page, counter, dashboard, website tools and action bridge. It
@@ -118,11 +121,12 @@ function apiRefusal(request) {
 /**
  * Start serving one shop.
  *
- * :param options: {siteDir, shopId, host, port, openAs, dataFile, allowReset}.
+ * :param options: {siteDir, shopId, host, port, openAs, dataFile, allowReset,
+ *   idleResetMinutes}.
  * :return: A promise of {url, port, close()}.
  * :raises Error: When the shop is not in the Neem Chowk directory or its export is invalid.
  */
-export async function startShopServer({ siteDir, shopId, host = "127.0.0.1", port = 0, openAs, dataFile, allowReset = false }) {
+export async function startShopServer({ siteDir, shopId, host = "127.0.0.1", port = 0, openAs, dataFile, allowReset = false, idleResetMinutes = null }) {
   const root = path.resolve(siteDir);
   const place = directory.places.find((entry) => entry.id === shopId);
   if (!place || place.category === "parts_catalogue") {
@@ -139,6 +143,7 @@ export async function startShopServer({ siteDir, shopId, host = "127.0.0.1", por
     items: parsed.items,
     store,
     allowReset,
+    idleResetMinutes,
   });
 
   const send = (response, status, headers, body) => {
@@ -212,11 +217,12 @@ export async function startShopServer({ siteDir, shopId, host = "127.0.0.1", por
  *
  * :param argv: The arguments after the script name.
  * :return: The options for startShopServer.
- * :raises Error: On a missing site folder or shop id.
+ * :raises Error: On a missing site folder or shop id, or an idle reset that is not a
+ *   number of minutes above 0.
  */
 function parseArgs(argv) {
   const options = { host: "127.0.0.1", port: 8081, allowReset: false };
-  const flags = { "--shop": "shopId", "--host": "host", "--port": "port", "--open-as": "openAs", "--data": "dataFile" };
+  const flags = { "--shop": "shopId", "--host": "host", "--port": "port", "--open-as": "openAs", "--data": "dataFile", "--idle-reset": "idleResetMinutes" };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--allow-reset") {
@@ -232,7 +238,13 @@ function parseArgs(argv) {
   }
   options.port = Number(options.port);
   if (!options.siteDir || !options.shopId) {
-    throw new Error("Usage: node tools/serve-shop.mjs <site folder> --shop <id> [--host 127.0.0.1] [--port 8081] [--open-as localhost] [--data file] [--allow-reset]");
+    throw new Error("Usage: node tools/serve-shop.mjs <site folder> --shop <id> [--host 127.0.0.1] [--port 8081] [--open-as localhost] [--data file] [--allow-reset] [--idle-reset minutes]");
+  }
+  if (Object.hasOwn(options, "idleResetMinutes")) {
+    options.idleResetMinutes = Number(options.idleResetMinutes);
+    if (!(options.idleResetMinutes > 0)) {
+      throw new Error("--idle-reset takes a number of minutes above 0.");
+    }
   }
   return options;
 }

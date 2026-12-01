@@ -206,6 +206,27 @@ async function bridgeHold(hold, requestId) {
   return { pending, main };
 }
 
+/**
+ * Open the hold form on the shop's page, then in the shop's window as NearShelf asks for
+ * it, and cancel each after reading it.
+ *
+ * :return: The text of the two forms.
+ */
+async function holdFormTexts() {
+  const children = document.body.children.length;
+  const onPage = App.page.requestHold({ itemId: HOLDABLE.id, qty: 1 });
+  const dialog = await holdDialog(children);
+  const pageText = textOf(dialog);
+  findById(dialog, "hold-cancel").dispatch("click");
+  await onPage;
+  document.head = new StubElement("head");
+  const { pending, main } = await bridgeHold((await bridgeDefinitions()).get("request_hold"), "bridge-demo");
+  const windowText = textOf(main);
+  findById(main, "hold-cancel").dispatch("click");
+  await pending;
+  return [pageText, windowText];
+}
+
 test("the network is valid and keeps its grounding, reply and partner rules", async () => {
   const loaded = await load();
   assert.deepEqual(validateNetwork(loaded.network).errors, []);
@@ -403,6 +424,21 @@ test("a hold NearShelf asks for opens the shop's own form in its window, and ret
   assert.equal((await shopApi.holds()).holds.length, before);
 });
 
+test("only a demo shop's hold form asks for a made-up name and number, on its page and in its window", async () => {
+  for (const text of await holdFormTexts()) {
+    assert.ok(text.includes("Demo shop: use a made-up name and number."), text);
+  }
+  const flag = shop.demo;
+  delete shop.demo;
+  try {
+    for (const text of await holdFormTexts()) {
+      assert.ok(!text.includes("Demo shop"), text);
+    }
+  } finally {
+    shop.demo = flag;
+  }
+});
+
 test("the shop facts name each partner shop with its link", () => {
   const info = App.page.getShopInfo();
   assert.equal(info.name, shop.name);
@@ -417,6 +453,14 @@ test("the generated pages have no placeholders left", async () => {
     assert.ok(!text.includes("{{"), file);
   }
   assert.ok((await readFile(new URL("../index.html", import.meta.url), "utf8")).includes(`<title>${shop.name}`));
+});
+
+test("every shop page links back to the Neem Chowk demo guide", async () => {
+  const guide = new URL("demo.html", shop.nearshelf).href;
+  for (const file of ["../index.html", "../counter.html", "../dashboard.html"]) {
+    const text = await readFile(new URL(file, import.meta.url), "utf8");
+    assert.ok(text.includes(`href="${guide}"`), `${file} has no link to ${guide}`);
+  }
 });
 
 test("the consent card for a partner shop gets focus, and focus then returns to the chat", async () => {

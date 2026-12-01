@@ -2,5 +2,6 @@
   "id": "speedline_moto_parts",
   "tagline": "Two-wheeler parts, genuine and compatible, on the Ring Road service lane.",
   "theme": "#b91c1c",
-  "partners": ["bharat_auto_spares"]
+  "partners": ["bharat_auto_spares"],
+  "demo": true
 }

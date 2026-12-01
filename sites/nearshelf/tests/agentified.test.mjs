@@ -13,6 +13,7 @@ import { ActionRegistry } from "../runtime/actions.js";
 import { AgentNetwork, validateNetwork } from "../runtime/kernel.js";
 import { buildToolTable, dispatchToolCall, runAgent } from "../runtime/runner.js";
 import { TraceBus } from "../runtime/trace.js";
+import { composeRequest } from "../js/search.js";
 import { ScriptedModel } from "./scripted_model.mjs";
 import { StubDocument } from "./stub_document.mjs";
 import { StubElement } from "./stub_element.mjs";
@@ -463,6 +464,87 @@ class NearShelfSiteTest {
       App.page.onAsk = null;
     }
   }
+
+  static async testAskRunsOneRequestAtATime() {
+    const ACTIVE = '.ns-inputbar[data-turn-active="true"]';
+    const input = new StubElement("textarea");
+    const send = new StubElement("button");
+    let clicks = 0;
+    send.click = () => {
+      clicks += 1;
+    };
+    document.provide("#ns-input", [input]);
+    document.provide("#ns-send", [send]);
+    document.provide(ACTIVE, []);
+    document.getElementById("assistant").scrollIntoView = () => {};
+    const engine = AssistantMount.engine;
+    AssistantMount.engine = { mockLLM: true };
+    try {
+      assert.equal(AssistantMount.ask("Medicine: ORS sachets."), true);
+      assert.equal(AssistantMount.ask("Vehicle part: clutch cable."), "busy", "A second click before the turn starts became a second turn.");
+      assert.equal(clicks, 1);
+      AssistantMount.sentUntil = 0;
+      document.provide(ACTIVE, [new StubElement("div")]);
+      assert.equal(AssistantMount.ask("Vehicle part: clutch cable."), "busy", "A click during a turn was sent into it.");
+      document.provide(ACTIVE, []);
+      assert.equal(AssistantMount.ask("Vehicle part: clutch cable."), true);
+      assert.equal(clicks, 2);
+    } finally {
+      AssistantMount.engine = engine;
+      AssistantMount.sentUntil = 0;
+    }
+  }
+
+  static async testBusyAskSaysTheAgentIsStillWorking() {
+    App.page.onAsk = () => "busy";
+    try {
+      document.getElementById("need-input").value = "ORS sachets";
+      document.getElementById("need-form").dispatch("submit");
+      assert.equal(document.getElementById("need-status").textContent, "Your agent is still working on your last request. Ask again when it has answered.");
+    } finally {
+      App.page.onAsk = null;
+    }
+  }
+
+  static async testChipAsksInOneClick() {
+    const sent = [];
+    App.page.onAsk = (text) => {
+      sent.push(text);
+      return true;
+    };
+    try {
+      document.getElementById("need-input").value = "";
+      document.getElementById("need-category").value = "pharmacy";
+      document.getElementById("need-open-now").checked = true;
+      document.getElementById("chip-clutch").dispatch("click");
+      assert.deepEqual(sent, [composeRequest({ need: "Clutch cable for my scooter", category: "auto_parts", openNow: true })]);
+      assert.equal(document.getElementById("need-input").value, "Clutch cable for my scooter");
+      assert.equal(document.getElementById("need-category").value, "auto_parts");
+    } finally {
+      App.page.onAsk = null;
+    }
+  }
+}
+
+/**
+ * The chat-first screen: a short hero, then the Ask NearShelf column with the request box
+ * above the chat, the agents' activity and the settings, and the results beside it. The
+ * long introduction and the privacy note live in How it works.
+ */
+async function testChatFirstLayout() {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const at = (marker) => {
+    const index = html.indexOf(marker);
+    assert.notEqual(index, -1, `index.html has no ${marker}`);
+    return index;
+  };
+  const order = ['class="hero"', 'id="assistant"', 'id="need-form"', 'data-ns-slot="chat"', 'data-ns-slot="agents"', 'data-ns-slot="settings"', 'id="results-heading"', 'id="how"'];
+  const positions = order.map(at);
+  assert.deepEqual(positions, [...positions].sort((a, b) => a - b), `The page must run in this order: ${order.join(", ")}`);
+  const hero = html.slice(at('class="hero"'), at('id="assistant"'));
+  assert.ok(!hero.includes('class="lede"'), "The long introduction is still in the hero.");
+  const how = html.slice(at('id="how"'));
+  assert.ok(how.includes("No phone calls") && how.includes("AI provider you choose"), "How it works holds the introduction and the privacy note.");
 }
 
 /**
@@ -508,3 +590,7 @@ test("the directory's shops need no consent card, and any other site does", Near
 test("the chat names each shop while it is asked", NearShelfSiteTest.testChatNamesTheShopBeingAsked);
 test("a visitor typing in the page's form keeps focus when a consent card appears", NearShelfSiteTest.testConsentLeavesFocusInThePage);
 test("the search form hands its request to the chat", NearShelfSiteTest.testSearchFormSendsToTheChat);
+test("an example chip asks in one click", NearShelfSiteTest.testChipAsksInOneClick);
+test("a second ask while the first is starting or running is refused, so one request runs at a time", NearShelfSiteTest.testAskRunsOneRequestAtATime);
+test("an ask refused as busy says the agent is still working", NearShelfSiteTest.testBusyAskSaysTheAgentIsStillWorking);
+test("the screen is chat-first: request box, chat and activity in one column, results beside it", testChatFirstLayout);
