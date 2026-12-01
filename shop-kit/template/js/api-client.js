@@ -47,8 +47,13 @@ export class ApiClient {
   }
 
   /** Stock bands for the items a shopper's words mean. */
-  stock(query) {
-    return this.transport("GET", "/api/stock", { q: query }, null);
+  stock(query, amount, unit) {
+    return this.transport("GET", "/api/stock", { q: query, ...(amount ? { amount: String(amount), unit: unit || "tablets" } : {}) }, null);
+  }
+
+  /** An estimate for a list of {itemId, qty}, from live stock. */
+  quote(lines) {
+    return this.transport("POST", "/api/quote", null, { lines });
   }
 
   /** The shopkeeper's full stock list, with counts. */
@@ -61,9 +66,15 @@ export class ApiClient {
     return this.transport("POST", "/api/sale", null, { itemId, qty });
   }
 
+  /** Bill several items as one sale: lines is [{itemId, qty}]. */
+  bill(lines) {
+    return this.transport("POST", "/api/bill", null, { lines });
+  }
+
   /** Whether the shop would hold an item now, before anyone's details are asked. */
-  checkHold(itemId, qty) {
-    return this.transport("GET", "/api/holds/check", { itemId, qty: String(qty) }, null);
+  checkHold(itemId, qty, more = []) {
+    const extra = more.length ? { more: more.map((line) => `${line.itemId}:${line.qty}`).join(",") } : {};
+    return this.transport("GET", "/api/holds/check", { itemId, qty: String(qty), ...extra }, null);
   }
 
   /** Hold items for pickup, with the shopper's own details. */
@@ -89,6 +100,16 @@ export class ApiClient {
   /** What people asked for that the shop could not give. */
   missed() {
     return this.transport("GET", "/api/missed", null, null);
+  }
+
+  /**
+   * Update the stock from a new billing export.
+   *
+   * :param csv: The export's text.
+   * :param apply: False to only see what would change, true to save it.
+   */
+  importStock(csv, apply) {
+    return this.transport("POST", "/api/stock/import", null, { csv, apply: apply === true });
   }
 
   /** Put the demo stock back to the billing export. */
