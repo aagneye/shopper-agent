@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/counter-page.js"></script>
 </head>
-<body>
+<body class="dash-page">
   <header class="topbar">
     <a class="brand" href="./">Speedline Moto Parts</a>
     <nav class="topnav" aria-label="Shop pages">
@@ -22,25 +22,30 @@
     <div class="counter-intro">
       <p class="eyebrow">Shopkeeper · demo billing counter</p>
       <h1 id="counter-heading">Billing counter</h1>
-      <p class="muted">This stands in for the shop's billing software. Every bill updates the stock the shop's agent answers from, at once. <span id="counter-asof"></span></p>
+      <p class="muted">This stands in for the shop's billing software. Every bill updates the stock the shop's agent answers from, at once.</p>
     </div>
     <div class="counter-layout">
-      <section class="panel" aria-labelledby="counter-items-heading">
-        <h2 id="counter-items-heading">Items</h2>
-        <label for="counter-filter">Find an item</label>
-        <input id="counter-filter" type="search" autocomplete="off" placeholder="Name or code">
+      <section class="panel counter-items" aria-labelledby="counter-items-heading">
+        <h2 id="counter-items-heading" class="visually-hidden">Items</h2>
+        <label for="counter-filter" class="visually-hidden">Find an item</label>
+        <div class="counter-search">
+          <svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input id="counter-filter" type="search" autocomplete="off" placeholder="Search by name or code">
+        </div>
+        <div class="counter-cols" aria-hidden="true"><span>Code</span><span>Item</span><span>Price</span><span>Stock</span><span></span></div>
         <ul id="counter-rows" class="counter-list" aria-label="Items on the shelf"></ul>
       </section>
       <section class="panel counter-bill" aria-labelledby="counter-bill-heading">
-        <h2 id="counter-bill-heading">Current bill</h2>
-        <p id="counter-empty" class="muted">No items yet. Type a quantity next to an item and press Add.</p>
+        <div class="bill-head">
+          <h2 id="counter-bill-heading">Current bill</h2>
+          <span id="counter-asof" class="cell-detail"></span>
+        </div>
+        <p id="counter-empty" class="muted bill-empty">No items yet. Type a quantity next to an item and press Add.</p>
         <ul id="counter-cart" class="counter-list" aria-label="Items on this bill"></ul>
         <p class="counter-total">Total <strong id="counter-total">₹0</strong></p>
         <p id="counter-status" class="status" role="status"></p>
-        <div class="row">
-          <button id="counter-bill" class="primary" type="button" disabled>Bill</button>
-          <button id="counter-clear" class="secondary" type="button" disabled>Clear</button>
-        </div>
+        <button id="counter-bill" class="primary bill-button" type="button" disabled>Bill</button>
+        <button id="counter-clear" class="link-button bill-clear" type="button" disabled>Clear bill</button>
       </section>
     </div>
   </main>
