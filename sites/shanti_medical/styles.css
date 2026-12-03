@@ -164,6 +164,109 @@ button { font: inherit; cursor: pointer; }
 }
 .dash-actions { display: flex; gap: 8px; margin-top: 6px; }
 
+/* Billing counter: a searchable item table and the current bill. */
+.counter-items { padding: 16px 0 6px; overflow: hidden; }
+.counter-search { display: flex; align-items: center; gap: 10px; margin: 0 16px 12px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--muted); }
+.counter-search:focus-within { border-color: var(--shop); box-shadow: 0 0 0 3px color-mix(in srgb, var(--shop) 18%, white); }
+.counter-search input { border: 0; padding: 12px 0; background: transparent; }
+.counter-search input:focus { box-shadow: none; }
+.counter-cols, .counter-items .counter-line { display: grid; grid-template-columns: 84px minmax(0, 1fr) 70px 56px auto; gap: 12px; align-items: center; padding: 10px 16px; }
+.counter-cols { font-size: 0.85rem; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); padding-top: 4px; padding-bottom: 8px; }
+.counter-items .counter-list { margin: 0; max-height: 64vh; overflow-y: auto; }
+.counter-items .counter-line:hover { background: color-mix(in srgb, var(--shop) 4%, white); }
+.counter-code { font-size: 0.85rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.counter-items .counter-facts { font-weight: 700; text-align: right; }
+.stock-pill { justify-self: center; min-width: 36px; padding: 2px 8px; border-radius: 8px; text-align: center; font-size: 0.85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stock-pill.is-ok { background: var(--ok-tint); color: var(--ok); }
+.stock-pill.is-low { background: var(--warn-tint); color: #b45309; }
+.stock-pill.is-out { background: var(--bad-tint); color: var(--bad); }
+.counter-items .counter-controls .primary.small-button { background: color-mix(in srgb, var(--shop) 10%, white); color: var(--shop); border: 1px solid color-mix(in srgb, var(--shop) 35%, white); }
+.counter-items .counter-controls .primary.small-button:hover:not(:disabled) { background: var(--shop); color: #fff; filter: none; }
+.counter-items .counter-controls .qty-input { width: 3em; height: 34px; }
+.counter-items .counter-controls .primary.small-button { height: 34px; }
+.counter-bill { display: grid; gap: 0; padding: 0; overflow: hidden; }
+.bill-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+.bill-head h2 { margin: 0; }
+.bill-empty { margin: 16px 18px; }
+.counter-bill .counter-list { margin: 0; padding: 0 18px; max-height: 46vh; overflow-y: auto; }
+.counter-bill .counter-total { margin: 12px 14px 0; padding: 14px 16px; border-radius: 12px; background: color-mix(in srgb, var(--shop) 10%, white); font-weight: 700; align-items: center; }
+.counter-bill .counter-total strong { color: var(--shop); }
+.counter-bill .status { margin: 10px 18px 0; }
+.bill-button { margin: 14px 14px 4px; padding: 14px; font-size: 1.05rem; border-radius: 12px; }
+.bill-clear { justify-self: center; margin: 0 0 12px; color: var(--muted); }
+.bill-clear:disabled { opacity: 0.4; cursor: default; }
+@media (max-width: 760px) {
+  .counter-cols { display: none; }
+  .counter-items .counter-line { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "name price stock" "code controls controls"; row-gap: 6px; }
+  .counter-items .counter-name { grid-area: name; }
+  .counter-items .counter-facts { grid-area: price; grid-column: auto; grid-row: auto; }
+  .counter-items .stock-pill { grid-area: stock; }
+  .counter-items .counter-code { grid-area: code; }
+  .counter-items .counter-controls { grid-area: controls; grid-column: auto; grid-row: auto; justify-self: end; }
+}
+
+/* Shopkeeper dashboard: number cards, three list panels, and the stock upload bar. */
+.dash-page { background: color-mix(in srgb, var(--shop) 4%, var(--paper)); }
+.dash-head { padding: 6px 0 14px; }
+.dash-head h1 { margin-bottom: 4px; }
+.dash-head p { margin: 0; }
+.dash-icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dash-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+.dash-stat { display: flex; align-items: center; gap: 14px; padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.dash-stat p { margin: 0; display: grid; }
+.dash-stat-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; flex: none; }
+.dash-stat-icon .dash-icon { width: 22px; height: 22px; }
+.dash-stat-label { font-size: 0.9rem; font-weight: 600; color: var(--ink-soft); }
+.dash-stat-num { font-size: 1.8rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tone-shop .dash-stat-icon { background: color-mix(in srgb, var(--shop) 12%, white); color: var(--shop); }
+.tone-bad .dash-stat-icon { background: var(--bad-tint); color: var(--bad); }
+.tone-warn .dash-stat-icon { background: var(--warn-tint); color: #b45309; }
+.tone-ok .dash-stat-icon { background: var(--ok-tint); color: var(--ok); }
+.dash-panel { padding: 0; overflow: hidden; }
+.dash-panel h2 { display: flex; align-items: center; gap: 10px; margin: 0; padding: 16px 18px; border-bottom: 1px solid var(--line); font-size: 1.05rem; }
+.dash-panel h2 .dash-icon { color: var(--shop); }
+.dash-count { color: var(--ink-soft); font-weight: 600; }
+.dash-sub, .dash-empty { margin: 12px 18px 0; }
+.dash-empty:not([hidden]) { margin-bottom: 16px; }
+.dash-panel .dash-list { gap: 0; margin: 0; padding: 4px 0; max-height: 420px; overflow-y: auto; }
+.dash-panel .dash-list li { padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.dash-panel .dash-list li:last-child { border-bottom: 0; }
+.dash-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dash-row-text { min-width: 0; }
+.dash-row-text strong { display: block; overflow-wrap: anywhere; }
+.dash-pill { flex: none; padding: 3px 10px; border-radius: 999px; background: var(--bad-tint); color: var(--bad); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.dash-pill.is-done { background: var(--paper); color: var(--muted); text-transform: capitalize; }
+.dash-panel .dash-list li.dash-hold { display: grid; gap: 4px; margin: 10px 12px; padding: 14px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--shop) 6%, white); }
+.dash-row-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dash-code { font-size: 1.1rem; }
+.dash-what { font-weight: 600; }
+.dash-hold .dash-actions { margin-top: 8px; }
+.dash-hold .dash-actions button { flex: 1; padding: 8px 12px; }
+.dash-import { padding: 20px 22px; background: color-mix(in srgb, var(--shop) 6%, white); }
+.dash-import-row { display: flex; align-items: center; gap: 18px; }
+.dash-import-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--card); color: var(--shop); flex: none; }
+.dash-import-icon .dash-icon { width: 26px; height: 26px; }
+.dash-import-text { flex: 1; min-width: 0; }
+.dash-import-text h2 { margin-bottom: 4px; }
+.dash-import-text p { margin: 0; }
+.dash-import-actions { display: flex; gap: 10px; align-items: center; flex: none; }
+.dash-import .import-pick { margin: 0; }
+.dash-import .import-button { display: inline-flex; align-items: center; gap: 8px; background: var(--card); }
+.dash-import-actions .primary { padding: 10px 16px; }
+@media (max-width: 900px) {
+  .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-import-row { flex-wrap: wrap; }
+  .dash-import-actions { width: 100%; }
+}
+@media (max-width: 480px) {
+  .dash-stats { gap: 10px; }
+  .dash-stat { padding: 12px; gap: 10px; }
+  .dash-stat-icon { width: 36px; height: 36px; }
+  .dash-stat-num { font-size: 1.4rem; }
+  .dash-import-actions { flex-direction: column; align-items: stretch; }
+  .dash-import .import-button { justify-content: center; width: 100%; }
+}
+
 /* The hold form: in a dialog on the shop page, or alone in the shop's own window. */
 .hold-dialog { max-width: 460px; width: 92%; border: 1px solid var(--line); border-radius: 16px; padding: 22px; box-shadow: var(--shadow); }
 .hold-dialog::backdrop { background: rgba(24, 32, 29, 0.45); }

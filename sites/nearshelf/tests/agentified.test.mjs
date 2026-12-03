@@ -431,20 +431,23 @@ class NearShelfSiteTest {
   static testChatNamesTheShopBeingAsked() {
     const box = new StubElement("div");
     document.provide("#ns-msgs", [box]);
-    const texts = () => box.children.map((line) => line.textContent);
+    // One checklist per request, a row per shop: [state, text].
+    const lists = () => [...new Set(box.children)];
+    const rows = (list) => list.children.map((line) => [line.className, line.textContent]);
     const show = (phase, id, peerOrigin, status) => AssistantMount.showChecking({ kind: "remote_call", phase, id, peerOrigin, status });
     AssistantMount.showChecking({ kind: "run", phase: "start" });
     show("start", "s1", "localhost:8081");
-    assert.deepEqual(texts(), ["Checking Shanti Medical…"]);
+    assert.deepEqual(rows(lists()[0]), [["asking", "Asking Shanti Medical…"]]);
     show("end", "s1", "localhost:8081", "ok");
     show("start", "s2", "[::1]:8082");
-    assert.deepEqual(texts(), ["Checked Shanti Medical.", "Checking another pharmacy: Night Owl Pharmacy…"]);
+    assert.deepEqual(rows(lists()[0]), [["checked", "Checked Shanti Medical."], ["asking", "Asking Night Owl Pharmacy…"]]);
     show("end", "s2", "[::1]:8082", "error");
     show("start", "s3", "other.example");
-    assert.deepEqual(texts(), ["Checked Shanti Medical.", "Could not check Night Owl Pharmacy."]);
+    assert.deepEqual(rows(lists()[0]), [["checked", "Checked Shanti Medical."], ["failed", "Could not check Night Owl Pharmacy."]]);
     AssistantMount.showChecking({ kind: "run", phase: "start" });
     show("start", "s4", "[::1]:8082");
-    assert.equal(texts()[2], "Checking Night Owl Pharmacy…");
+    assert.equal(lists().length, 2);
+    assert.deepEqual(rows(lists()[1]), [["asking", "Asking Night Owl Pharmacy…"]]);
   }
 
   static async testSearchFormSendsToTheChat() {

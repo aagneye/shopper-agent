@@ -71,12 +71,18 @@ export class DashboardPage {
       return;
     }
     this.list("dash-holds", holds.holds, (hold) => {
+      const held = hold.status === "held";
+      const head = el(this.doc, "span", "dash-row-head");
+      head.append(
+        el(this.doc, "strong", "dash-code", hold.code),
+        el(this.doc, "span", held ? "dash-pill" : "dash-pill is-done", held ? `Pickup by ${hold.pickup}` : hold.status),
+      );
       const parts = [
-        el(this.doc, "strong", "", hold.code),
-        el(this.doc, "span", "", ` ${hold.what}`),
-        el(this.doc, "span", "cell-detail", `${hold.name} · ${hold.phone} · pickup by ${hold.pickup} · until ${hold.until} · ${hold.status}`),
+        head,
+        el(this.doc, "span", "dash-what", hold.what),
+        el(this.doc, "span", "cell-detail", `${hold.name} · ${hold.phone} · held until ${hold.until}`),
       ];
-      if (hold.status === "held") {
+      if (held) {
         const actions = el(this.doc, "span", "dash-actions");
         actions.append(
           this.button("Collected", "primary", () => this.collect(hold.code)),
@@ -85,16 +91,62 @@ export class DashboardPage {
         parts.push(actions);
       }
       return parts;
-    });
+    }, "dash-hold");
     this.list("dash-missed", missed.missed, (entry) => [
-      el(this.doc, "strong", "", entry.query),
-      el(this.doc, "span", "cell-detail", `asked ${entry.count} time${entry.count === 1 ? "" : "s"} · ${entry.reason} · last at ${entry.last}`),
-    ]);
+      this.rowText(entry.query, `Asked ${entry.count} time${entry.count === 1 ? "" : "s"} · ${entry.reason} · last at ${entry.last}`),
+      el(this.doc, "span", "dash-pill", `${entry.count}×`),
+    ], "dash-row");
     const low = stock.items.filter((item) => item.available <= 3);
     this.list("dash-low", low, (item) => [
-      el(this.doc, "strong", "", item.name),
-      el(this.doc, "span", "cell-detail", `${item.detail} · ${item.available} free · ${item.held} held`),
-    ]);
+      this.rowText(item.name, `${item.detail} · ${item.held} held`),
+      el(this.doc, "span", "dash-pill", `${item.available} left`),
+    ], "dash-row");
+    const active = holds.holds.filter((hold) => hold.status === "held").length;
+    this.count("holds", active, holds.holds.length);
+    this.count("missed", missed.missed.length, missed.missed.length);
+    this.count("low", low.length, low.length);
+    this.stat("dash-stat-items", stock.items.length.toLocaleString("en-IN"));
+  }
+
+  /**
+   * Fill a top number and its panel's count.
+   *
+   * :param key: "holds", "missed" or "low".
+   * :param top: The number for the card at the top.
+   * :param listed: How many rows the panel shows.
+   */
+  count(key, top, listed) {
+    this.stat(`dash-stat-${key}`, String(top));
+    const badge = this.doc.getElementById(`dash-${key}-count`);
+    if (badge) {
+      badge.textContent = listed ? `(${listed})` : "";
+    }
+  }
+
+  /**
+   * Set one number card, when the page has it.
+   *
+   * :param id: The number's id.
+   * :param text: What to show.
+   */
+  stat(id, text) {
+    const node = this.doc.getElementById(id);
+    if (node) {
+      node.textContent = text;
+    }
+  }
+
+  /**
+   * The name and grey line of a row.
+   *
+   * :param title: The bold name.
+   * :param detail: The grey line under it.
+   * :return: The span holding both.
+   */
+  rowText(title, detail) {
+    const text = el(this.doc, "span", "dash-row-text");
+    text.append(el(this.doc, "strong", "", title), el(this.doc, "span", "cell-detail", detail));
+    return text;
   }
 
   /**
@@ -104,10 +156,10 @@ export class DashboardPage {
    * :param entries: The entries.
    * :param parts: Makes an entry's child nodes.
    */
-  list(id, entries, parts) {
+  list(id, entries, parts, rowClass = "") {
     this.el[`${id}-empty`].hidden = entries.length > 0;
     this.el[id].replaceChildren(...entries.map((entry) => {
-      const item = el(this.doc, "li", "");
+      const item = el(this.doc, "li", rowClass);
       item.append(...parts(entry));
       return item;
     }));

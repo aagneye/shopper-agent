@@ -43,6 +43,276 @@ export class AssistantMount {
    *
    * :return: The runtime engine, or null when boot failed.
    */
+  /**
+   * Put the prescription upload beside the chat's text box, and open its panel just above it.
+   */
+  static placeScan() {
+    const bar = document.querySelector("#agent-app .ns-inputbar");
+    const scan = document.querySelector(".scan");
+    const button = document.querySelector("#scan-open");
+    if (!bar || !scan || !button) {
+      return;
+    }
+    bar.insertBefore(button, bar.querySelector("#ns-send"));
+    bar.before(scan);
+    AssistantMount.placeHolds();
+    AssistantMount.placeDetails();
+    AssistantMount.plainHeader();
+    AssistantMount.addWelcome();
+  }
+
+  /**
+   * Line icons, drawn in the text color, for the welcome examples.
+   */
+  static ICONS = {
+    pill: '<svg class="ns-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.5 9.5l5 5"/></svg>',
+    drop: '<svg class="ns-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>',
+    file: '<svg class="ns-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+    scooter: '<svg class="ns-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.5 17h7M15 5h2l2 9M15 9h-4l-2 5"/></svg>',
+  };
+
+  /**
+   * Put Your details (your spot, demo time, vehicle, list) behind the place chip in the chat
+   * header: the agent reads them, so they belong one tap from the chat.
+   */
+  static placeDetails() {
+    const header = document.querySelector("#agent-app .ns-header");
+    const section = document.querySelector("#details");
+    const spot = document.querySelector("#spot-select");
+    if (!header || !section) {
+      return;
+    }
+    const chip = document.createElement("button");
+    chip.id = "details-open";
+    chip.type = "button";
+    chip.className = "ns-place-chip";
+    chip.setAttribute("aria-expanded", "false");
+    chip.setAttribute("aria-controls", "details-pop");
+    const pop = document.createElement("div");
+    pop.id = "details-pop";
+    pop.className = "ns-holds-pop";
+    pop.hidden = true;
+    pop.append(section);
+    // The place chip and its popover live on the banner, above the chat.
+    const slot = document.querySelector("#banner-place");
+    if (slot) {
+      slot.append(chip, pop);
+    } else {
+      header.querySelector(".ns-title")?.after(chip);
+      (document.querySelector("#holds-pop") ?? header).after(pop);
+    }
+    chip.addEventListener("click", () => {
+      pop.hidden = !pop.hidden;
+      chip.setAttribute("aria-expanded", String(!pop.hidden));
+    });
+    // It floats over the chat, so a click outside it or Escape closes it.
+    const close = () => {
+      pop.hidden = true;
+      chip.setAttribute("aria-expanded", "false");
+    };
+    document.addEventListener("click", (event) => {
+      if (!pop.hidden && !pop.contains(event.target) && !chip.contains(event.target)) {
+        close();
+      }
+    });
+    pop.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        close();
+        chip.focus();
+      }
+    });
+    const label = () => {
+      const name = spot?.selectedOptions?.[0]?.textContent?.trim();
+      chip.innerHTML = '<svg class="ns-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+      chip.append(name ? `${name.split(",")[0]} ▾` : "Your place ▾");
+      chip.setAttribute("aria-label", `Your details${name ? `: ${name}` : ""}`);
+    };
+    label();
+    spot?.addEventListener("change", label);
+    if (spot) {
+      new MutationObserver(label).observe(spot, { childList: true });
+    }
+    document.querySelector('.topnav a[href="#details"]')?.addEventListener("click", (event) => {
+      event.preventDefault();
+      pop.hidden = false;
+      chip.setAttribute("aria-expanded", "true");
+      chip.focus();
+    });
+  }
+
+  /**
+   * Shopper words in the chat header: name the controls the CSS turns into icons, and label
+   * the chat and its buttons for screen readers.
+   */
+  static plainHeader() {
+    const dev = document.querySelector("#ns-devtoggle");
+    dev?.setAttribute("aria-label", "Developer view: the agents' technical trace");
+    document.querySelector("#ns-msgs")?.setAttribute("aria-live", "polite");
+    document.querySelector("#ns-msgs")?.setAttribute("aria-label", "Conversation");
+    document.querySelector("#ns-input")?.setAttribute("aria-label", "Ask for a medicine or part");
+    document.querySelector("#ns-send")?.setAttribute("aria-label", "Send");
+  }
+
+  /**
+   * Put My holds behind a "My holds (N)" button in the chat header, so hold codes stay one
+   * tap away after a new chat or a reload.
+   */
+  static placeHolds() {
+    const header = document.querySelector("#agent-app .ns-header");
+    const section = document.querySelector("#my-holds");
+    if (!header || !section) {
+      return;
+    }
+    const button = document.createElement("button");
+    button.id = "holds-open";
+    button.type = "button";
+    button.className = "ns-holds-open";
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-controls", "holds-pop");
+    const pop = document.createElement("div");
+    pop.id = "holds-pop";
+    pop.className = "ns-holds-pop";
+    pop.hidden = true;
+    pop.append(section);
+    header.append(button);
+    header.after(pop);
+    button.addEventListener("click", () => {
+      pop.hidden = !pop.hidden;
+      button.setAttribute("aria-expanded", String(!pop.hidden));
+    });
+    const count = () => {
+      button.textContent = `My holds (${document.querySelectorAll("#holds > li").length})`;
+    };
+    count();
+    new MutationObserver(count).observe(document.querySelector("#holds"), { childList: true });
+  }
+
+  /**
+   * Show a hold the shop confirmed as a card: the code to show at the counter, where and by
+   * when to pick it up.
+   *
+   * :param place: The directory's place.
+   * :param result: The shop's request_hold result.
+   * :param line: App.page.heardHold's line, which says whether the code was saved.
+   */
+  static heldCard(place, result, line) {
+    const box = document.querySelector("#ns-msgs");
+    if (!box) {
+      return;
+    }
+    document.querySelector("#hold-offers")?.remove();
+    const card = document.createElement("div");
+    card.className = "ns-held";
+    card.setAttribute("role", "status");
+    const title = document.createElement("p");
+    title.className = "ns-held-title";
+    title.textContent = `Held at ${place.name}`;
+    const row = document.createElement("div");
+    row.className = "ns-held-code";
+    const code = document.createElement("strong");
+    code.textContent = String(result.code ?? "");
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.textContent = "Copy";
+    copy.setAttribute("aria-label", `Copy hold code ${code.textContent}`);
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        copy.textContent = "Copied";
+      } catch {
+        copy.textContent = "Copy failed";
+      }
+    });
+    row.append(code, copy);
+    const when = document.createElement("p");
+    const by = result.pickup || result.until;
+    when.textContent = by ? `Pick up by ${by}` : "Pick up soon";
+    const where = document.createElement("p");
+    where.className = "ns-held-small";
+    where.textContent = [place.address, "Show this code at the counter."].filter(Boolean).join(" · ");
+    const saved = document.createElement("p");
+    saved.className = "ns-held-small";
+    saved.textContent = line.includes("Saved in My holds") ? "Saved in My holds." : "Not saved on this device: write the code down.";
+    card.append(title, row, when, where, saved);
+    box.append(card);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  /**
+   * True when pharmacies answered the visitor's medicines and none could give any.
+   *
+   * :return: Whether to show the no-stock card.
+   */
+  static noStock() {
+    const checks = [...(AssistantMount.checks?.values() ?? [])];
+    return checks.length > 0 && checks.every((check) => check.category === "pharmacy" && check.done)
+      && App.page.needs.length > 0 && !App.page.supplies.some((supply) => supply.canGive > 0);
+  }
+
+  /**
+   * Say plainly that no shop had it, with what to do next.
+   */
+  static noStockCard() {
+    const box = document.querySelector("#ns-msgs");
+    if (!box) {
+      return;
+    }
+    const card = document.createElement("div");
+    card.className = "ns-nostock";
+    card.setAttribute("role", "status");
+    const names = App.page.needs.map((need) => need.name).join(", ");
+    const shops = AssistantMount.checks.size;
+    const text = document.createElement("p");
+    text.textContent = `No shop we checked has ${names} right now. Checked ${shops} ${shops === 1 ? "shop" : "shops"}.`;
+    const actions = document.createElement("div");
+    actions.className = "ns-nostock-actions";
+    const wider = document.createElement("button");
+    wider.type = "button";
+    wider.textContent = "Include closed shops";
+    wider.addEventListener("click", () => AssistantMount.ask(`${App.page.said.at(-1) ?? names} Include closed shops.`));
+    const other = document.createElement("button");
+    other.type = "button";
+    other.textContent = "Try another item";
+    other.addEventListener("click", () => document.querySelector("#ns-input")?.focus());
+    actions.append(wider, other);
+    card.append(text, actions);
+    box.append(card);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  /**
+   * Show a start screen in the empty chat: one question and example requests. It hides
+   * itself once the visitor sends something.
+   */
+  static addWelcome() {
+    const msgs = document.querySelector("#ns-msgs");
+    if (!msgs) {
+      return;
+    }
+    if (AssistantMount.needsKey()) {
+      AssistantMount.addSetup(msgs);
+      return;
+    }
+    const box = document.createElement("div");
+    box.className = "ns-welcome";
+    box.innerHTML = "<h2>What do you need today?</h2><p>I ask nearby shops for you, one at a time. Only the item and amount are sent.</p><div class=\"ns-welcome-chips\"></div>";
+    const examples = [
+      ["pill", "Paracetamol syrup", "Medicine: children's paracetamol syrup. I need 1 bottle."],
+      ["drop", "ORS sachets", "Medicine: ORS sachets. I need 4 sachets."],
+      ["file", "Upload prescription", null],
+      ["scooter", "Scooter clutch cable", "Vehicle part: clutch cable for my scooter."],
+    ];
+    for (const [icon, label, text] of examples) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.innerHTML = AssistantMount.ICONS[icon];
+      button.append(label);
+      button.addEventListener("click", () => (text ? AssistantMount.ask(text) : document.querySelector("#scan-open")?.click()));
+      box.querySelector(".ns-welcome-chips").append(button);
+    }
+    msgs.prepend(box);
+  }
+
   static async start() {
     const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
@@ -54,13 +324,17 @@ export class AssistantMount {
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
       AssistantMount.engine = booted.engine;
+      AssistantMount.placeScan();
       ShopClock.check = (ref, text) => App.page.checkRequest(AssistantMount.placeAt(new URL(ref).host), text);
       ShopClock.items = (ref) => (AssistantMount.placeAt(new URL(ref).host)?.category === "pharmacy" ? App.page.needs.length : 1);
       ShopClock.complete = (ref, action, args) => App.page.completeStock(AssistantMount.placeAt(new URL(ref).host), action, args);
       ShopClock.heard = (ref, action, args, result) => {
         const place = AssistantMount.placeAt(new URL(ref).host);
         App.page.heardStock(place, action, args, result);
-        AssistantMount.note(App.page.heardHold(place, action, result));
+        const held = App.page.heardHold(place, action, result);
+        if (held) {
+          AssistantMount.heldCard(place, result, held);
+        }
       };
       ShopClock.answered = (ref, text) => App.page.withSupply(AssistantMount.placeAt(new URL(ref).host), text);
       ShopClock.install(booted.engine);
@@ -74,8 +348,9 @@ export class AssistantMount {
       App.page.scan.showSetup();
       const needsKey = AssistantMount.needsKey();
       status.textContent = needsKey
-        ? "The assistant needs an AI provider. Add one in AI model settings below, then press Ask around again."
-        : "Assistant connected. Ask for something above or in the chat.";
+        ? "The assistant needs an AI provider. Add one in AI model settings below, then ask in the chat."
+        : "Assistant connected.";
+      status.hidden = !needsKey || Boolean(document.querySelector(".ns-setup"));
       if (!needsKey) {
         AssistantMount.greet();
       }
@@ -91,6 +366,49 @@ export class AssistantMount {
   /**
    * True when the chat cannot answer yet, because no AI provider key is set. This is the
    * same test as the runtime's "API key required" badge in runtime/ui.js.
+   *
+   * :return: Whether a key is still needed.
+   */
+  static addSetup(msgs) {
+    const settings = document.querySelector("#agent-app details.ns-settings");
+    const connect = [...(settings?.querySelectorAll("button") ?? [])].find((button) => /openrouter/i.test(button.textContent));
+    if (settings) {
+      settings.open = false;
+    }
+    const box = document.createElement("div");
+    box.className = "ns-welcome ns-setup";
+    const title = document.createElement("h2");
+    title.textContent = "Connect an AI to start";
+    const text = document.createElement("p");
+    text.textContent = "NearShelf uses an AI model to ask shops for you. Your key stays in this browser.";
+    const main = document.createElement("button");
+    main.type = "button";
+    main.className = "ns-setup-main";
+    main.textContent = "Connect with OpenRouter (free)";
+    main.addEventListener("click", () => (connect ? connect.click() : AssistantMount.openSettings(settings)));
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "ns-setup-more";
+    more.textContent = "Other options";
+    more.addEventListener("click", () => AssistantMount.openSettings(settings));
+    box.append(title, text, main, more);
+    msgs.prepend(box);
+  }
+
+  /**
+   * Open the runtime's AI model settings and bring them into view.
+   *
+   * :param settings: The settings element, or null.
+   */
+  static openSettings(settings) {
+    if (settings) {
+      settings.open = true;
+      settings.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  /**
+   * True until an AI model key is set.
    *
    * :return: Whether a key is still needed.
    */
@@ -180,6 +498,7 @@ export class AssistantMount {
     }
     if (event.kind === "run" && event.phase === "start") {
       AssistantMount.checks = new Map();
+      AssistantMount.progress = null;
       if (event.input) {
         App.page.noteSaid(event.input);
         App.page.heldNow = 0;
@@ -192,19 +511,29 @@ export class AssistantMount {
     if (!place || !box) {
       return;
     }
+    // One live checklist per request: a row per shop, asking, then its answer.
     if (event.phase === "start") {
-      const line = document.createElement("div");
-      line.className = "ns-msg bot ns-checking";
-      line.setAttribute("role", "status");
-      const another = [...AssistantMount.checks.values()].some((check) => check.category === place.category);
-      const kind = place.category === "pharmacy" ? "pharmacy" : "shop";
-      line.textContent = another ? `Checking another ${kind}: ${place.name}…` : `Checking ${place.name}…`;
-      AssistantMount.checks.set(event.id, { line, category: place.category });
-      box.append(line);
+      if (!AssistantMount.progress) {
+        const list = document.createElement("ul");
+        list.className = "ns-msg bot ns-checking ns-progress";
+        list.setAttribute("role", "status");
+        list.setAttribute("aria-live", "polite");
+        list.setAttribute("aria-label", "Shops asked");
+        AssistantMount.progress = list;
+        box.append(list);
+      }
+      const line = document.createElement("li");
+      line.className = "asking";
+      line.textContent = `Asking ${place.name}…`;
+      AssistantMount.checks.set(event.id, { line, category: place.category, done: false });
+      AssistantMount.progress.append(line);
+      box.append(AssistantMount.progress);
       box.scrollTop = box.scrollHeight;
     } else if (event.phase === "end") {
       const check = AssistantMount.checks.get(event.id);
       if (check) {
+        check.done = true;
+        check.line.className = event.status === "error" ? "failed" : "checked";
         check.line.textContent = AssistantMount.checkResult(event, place);
       }
     }
@@ -234,6 +563,10 @@ export class AssistantMount {
    */
   static afterAnswer() {
     AssistantMount.note(App.page.holdMissing());
+    if (AssistantMount.noStock()) {
+      AssistantMount.noStockCard();
+      return;
+    }
     const fresh = App.page.supplies.length > 0;
     const last = [...document.querySelectorAll("#ns-msgs .ns-msg.bot:not(.ns-checking)")].at(-1)?.textContent ?? "";
     const talk = /\b(hold|reserve|phone)\b/i.test(`${App.page.said.at(-1) ?? ""} ${last}`);
@@ -255,17 +588,32 @@ export class AssistantMount {
     document.querySelector("#hold-offers")?.remove();
     const line = document.createElement("div");
     line.id = "hold-offers";
-    line.className = "ns-msg bot ns-checking ns-holds";
-    const text = document.createElement("p");
-    text.textContent = "To hold, use these buttons. The shop's own window asks your name, phone and pickup time. Do not type them in this chat.";
-    line.append(text);
+    line.className = "ns-holds";
+    // One card per shop: its name, distance and hours, what it can hold, and a Hold button.
     for (const offer of offers) {
+      const card = document.createElement("div");
+      card.className = "ns-shop-card";
+      const head = document.createElement("div");
+      head.className = "ns-shop-head";
+      const name = document.createElement("strong");
+      name.textContent = offer.shop;
+      const where = document.createElement("span");
+      where.textContent = offer.where ?? "";
+      head.append(name, where);
+      const items = document.createElement("p");
+      items.textContent = offer.lines.map((entry) => entry.text).join(" + ");
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = offer.label;
+      button.textContent = "Hold";
+      button.setAttribute("aria-label", offer.label);
       button.addEventListener("click", () => AssistantMount.hold(offer, button));
-      line.append(button);
+      card.append(head, items, button);
+      line.append(card);
     }
+    const text = document.createElement("p");
+    text.className = "ns-holds-note";
+    text.textContent = "The shop's own window asks your name, phone and pickup time. Don't type them in this chat.";
+    line.append(text);
     box.append(line);
     box.scrollTop = box.scrollHeight;
   }

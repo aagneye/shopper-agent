@@ -70,7 +70,7 @@ export class CounterPage {
       changed = seen !== this.seen;
       this.seen = seen;
       this.items = data.items;
-      this.el["counter-asof"].textContent = `Stock as of ${data.asOf}.`;
+      this.el["counter-asof"].textContent = `Stock as of ${data.asOf}`;
     } catch {
       this.say("The stock service did not answer.");
     }
@@ -189,8 +189,12 @@ export class CounterPage {
         const row = el(this.doc, "li", free <= 0 ? "counter-line row-empty" : "counter-line");
         const name = el(this.doc, "div", "counter-name");
         const held = item.held > 0 ? ` · ${item.held} held` : "";
-        name.append(el(this.doc, "strong", "", item.name), el(this.doc, "span", "cell-detail", `${item.id} · ${item.detail}`));
-        const facts = el(this.doc, "div", "counter-facts", `${item.price} · ${Math.max(0, free)} free${held}`);
+        name.append(el(this.doc, "strong", "", item.name), el(this.doc, "span", "cell-detail", `${item.detail}${held}`));
+        const code = el(this.doc, "span", "counter-code", item.id);
+        const price = el(this.doc, "span", "counter-facts", item.price);
+        const left = Math.max(0, free);
+        const stock = el(this.doc, "span", `stock-pill ${left === 0 ? "is-out" : left <= 3 ? "is-low" : "is-ok"}`, String(left));
+        stock.setAttribute("title", `${left} free`);
         const input = this.qtyInput(`Quantity of ${item.name}`, this.drafts.get(item.id) ?? "1", free);
         input.disabled = free <= 0;
         input.addEventListener("input", () => {
@@ -211,7 +215,7 @@ export class CounterPage {
         add.addEventListener("click", () => this.add(item.id, input.value));
         const controls = el(this.doc, "div", "counter-controls");
         controls.append(input, add);
-        row.append(name, facts, controls);
+        row.append(code, name, price, stock, controls);
         return row;
       });
     if (rows.length === 0) {

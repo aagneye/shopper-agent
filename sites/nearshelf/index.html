@@ -10,12 +10,32 @@
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/app.js"></script>
   <script type="module" src="site.js"></script>
+  <script type="module" src="js/views.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#need-input">Skip to the search</a>
+  <a class="skip-link" href="#ns-input">Skip to the chat</a>
 
-  <header class="topbar">
-    <a class="brand" href="#top" aria-label="NearShelf home">
+  <aside class="sidebar" aria-label="NearShelf">
+    <a class="brand" href="#chat" aria-label="NearShelf: chat">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect x="3" y="5" width="26" height="22" rx="5" fill="currentColor"></rect>
+        <path d="M8 14h16M8 21h16" stroke="#f6f4ee" stroke-width="2.4" stroke-linecap="round"></path>
+        <circle cx="12" cy="10.5" r="2" fill="#f2b56b"></circle>
+        <circle cx="20" cy="17.5" r="2" fill="#f2b56b"></circle>
+      </svg>
+      <span>NearShelf</span>
+    </a>
+    <nav class="side-nav" aria-label="Pages">
+      <a href="#chat" data-view="chat"><svg class="ns-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H8l-4 4z"/></svg><span>Chat</span></a>
+      <a href="#list" data-view="list"><svg class="ns-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>My list</span></a>
+      <a href="#garage" data-view="garage"><svg class="ns-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.5 17h7M15 5h2l2 9M15 9h-4l-2 5"/></svg><span>My garage</span></a>
+      <a href="#how" data-view="how"><svg class="ns-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span>How it works</span></a>
+      <a href="demo.html"><svg class="ns-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4l14 8-14 8z"/></svg><span>Demo guide</span></a>
+    </nav>
+  </aside>
+
+  <header class="topbar" hidden>
+    <a class="brand" href="#chat" aria-label="NearShelf home">
       <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
         <rect x="3" y="5" width="26" height="22" rx="5" fill="currentColor"></rect>
         <path d="M8 14h16M8 21h16" stroke="#f6f4ee" stroke-width="2.4" stroke-linecap="round"></path>
@@ -26,31 +46,36 @@
     </a>
     <nav class="topnav" aria-label="Page sections">
       <a href="demo.html">Demo guide</a>
-      <a href="#scan-open">Scan prescription</a>
-      <a href="#my-holds">My holds</a>
       <a href="#how">How it works</a>
-      <a href="#shops-panel">Shops</a>
       <a href="#details">Your details</a>
       <a href="agent-manifest.json">Agent manifest</a>
     </nav>
   </header>
 
   <main id="top">
-    <section class="hero" aria-labelledby="hero-heading">
+    <section class="hero" aria-labelledby="hero-heading" hidden>
       <a class="eyebrow eyebrow-link" href="demo.html">Neem Chowk · a demo neighbourhood · New here? Try the demo in 3 steps</a>
       <h1 id="hero-heading">Your agent asks around, so you don't have to.</h1>
-      <p id="clock-line" class="clock-line" role="status"></p>
     </section>
 
-    <div class="layout">
+    <div id="page-chat" class="layout">
       <div class="col-main">
+        <section class="area-strip" aria-label="Neem Chowk right now">
+          <div class="area-now">
+            <div class="banner-place" id="banner-place"></div>
+            <p id="clock-line" class="area-clock" role="status"></p>
+            <p id="area-open" class="area-open"></p>
+          </div>
+          <ul id="area-shops" class="area-shops" aria-label="Shops near you"></ul>
+        </section>
         <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-          <div class="assistant-head">
+          <div class="assistant-head" hidden>
             <h2 id="assistant-heading">Ask NearShelf</h2>
             <p class="assistant-lede">Your agent asks nearby shops' own agents one at a time, and sends only the item and amount.</p>
           </div>
 
-          <form id="need-form" class="need-form" novalidate>
+          <!-- The chat box takes requests now; the page code still reads this form. -->
+          <form id="need-form" class="need-form" novalidate hidden>
             <label class="need-label" for="need-input">What do you need?</label>
             <div class="need-bar">
               <input id="need-input" name="need" type="text" maxlength="120" autocomplete="off" placeholder="e.g. paracetamol syrup">
@@ -72,13 +97,16 @@
               <button id="chip-clutch" class="chip" type="button">Clutch cable for my scooter</button>
             </div>
           <div class="scan">
-            <button id="scan-open" class="secondary" type="button" aria-expanded="false" aria-controls="scan-panel">Scan prescription</button>
+            <button id="scan-open" class="scan-upload" type="button" title="Upload a photo of your prescription" aria-expanded="false" aria-controls="scan-panel" aria-label="Upload prescription"><svg class="ns-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7-7l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg></button>
             <div id="scan-panel" hidden>
               <p id="scan-note" class="small muted"></p>
               <button id="scan-settings" class="secondary" type="button" hidden>Add your AI key</button>
+              <p class="scan-title">Upload prescription</p>
               <label id="scan-pick" class="scan-pick">
-                <span>Photo of the prescription</span>
-                <input id="scan-file" type="file" accept="image/jpeg,image/png,image/webp">
+                <svg class="ns-icon scan-drop-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                <span class="scan-drop-main">Drop a photo here or <u>choose a file</u></span>
+                <span class="scan-drop-hint">JPG, PNG or WebP of the prescription paper</span>
+                <input id="scan-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Photo of the prescription">
               </label>
               <p id="scan-status" class="form-status" role="status"></p>
               <div id="scan-review" hidden>
@@ -106,7 +134,8 @@
         </section>
       </div>
 
-      <aside class="col-side" aria-label="Results and shops">
+      <!-- The page code still fills these; the chat shows the answers and hold codes. -->
+      <aside class="col-side" aria-label="Results and shops" hidden>
         <section id="my-holds" class="panel" aria-labelledby="holds-heading">
           <h2 id="holds-heading">My holds</h2>
           <p id="holds-empty" class="muted">No holds yet. Hold codes are kept here. Ask your agent to hold an item at a shop that has it.</p>
@@ -128,8 +157,7 @@
     </div>
 
     <section id="details" class="details" aria-labelledby="details-heading">
-      <h2 id="details-heading">Your details <span class="pill">stored only in this browser</span></h2>
-      <p class="muted">Stored only in this browser and never sent to shops. When your agent reads them to ask the right questions, they go to your AI provider with your messages.</p>
+      <h2 id="details-heading" class="visually-hidden">Your place and time</h2>
       <div class="details-grid">
         <div class="panel">
           <h3>Where you are</h3>
@@ -146,40 +174,49 @@
           <p class="muted small">Neem Chowk runs on India time (IST). A demo time changes which shops count as open, wherever you are.</p>
         </div>
 
-        <div class="panel">
-          <h3>My garage</h3>
-          <form id="garage-form" class="stack-form" novalidate>
-            <div class="two">
-              <div><label for="garage-maker">Maker</label><input id="garage-maker" maxlength="40" autocomplete="off" placeholder="Vayu"></div>
-              <div><label for="garage-model">Model</label><input id="garage-model" maxlength="40" autocomplete="off" placeholder="Zip 125"></div>
-            </div>
-            <div class="two">
-              <div><label for="garage-year">Year</label><input id="garage-year" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="2019"></div>
-              <div><label for="garage-variant">Variant (optional)</label><input id="garage-variant" maxlength="40" autocomplete="off" placeholder="drum brake"></div>
-            </div>
-            <button class="secondary" type="submit">Save vehicle</button>
-            <p id="garage-status" class="form-status" role="status"></p>
-          </form>
-          <ul id="garage-list" class="saved-list"></ul>
-        </div>
-
-        <div class="panel">
-          <h3>My list</h3>
-          <form id="list-form" class="stack-form" novalidate>
-            <div class="two">
-              <div><label for="list-name">Medicine or item</label><input id="list-name" maxlength="80" autocomplete="off" placeholder="ORS sachets"></div>
-              <div><label for="list-qty">How many (optional)</label><input id="list-qty" maxlength="20" autocomplete="off" placeholder="4"></div>
-            </div>
-            <button class="secondary" type="submit">Save item</button>
-            <p id="list-status" class="form-status" role="status"></p>
-          </form>
-          <ul id="list-items" class="saved-list"></ul>
-        </div>
       </div>
     </section>
 
-    <section id="how" class="how" aria-labelledby="how-heading">
-      <h2 id="how-heading">How it works</h2>
+    <section id="page-list" class="page" aria-labelledby="page-list-heading" hidden>
+      <h2 id="page-list-heading" tabindex="-1">My list</h2>
+      <p class="muted">Medicines and items you buy often. Your agent can ask shops for the whole list. Stored only in this browser.</p>
+      <div class="panel page-panel">
+        <form id="list-form" class="stack-form" novalidate>
+          <div class="two">
+            <div><label for="list-name">Medicine or item</label><input id="list-name" maxlength="80" autocomplete="off" placeholder="ORS sachets"></div>
+            <div><label for="list-qty">How many (optional)</label><input id="list-qty" maxlength="20" autocomplete="off" placeholder="4"></div>
+          </div>
+          <button class="secondary" type="submit">Save item</button>
+          <p id="list-status" class="form-status" role="status"></p>
+        </form>
+        <ul id="list-items" class="saved-list"></ul>
+      </div>
+
+    </section>
+
+    <section id="page-garage" class="page" aria-labelledby="page-garage-heading" hidden>
+      <h2 id="page-garage-heading" tabindex="-1">My garage</h2>
+      <p class="muted">Your vehicles, so your agent asks parts dealers for the right part. Stored only in this browser.</p>
+      <div class="panel page-panel">
+        <form id="garage-form" class="stack-form" novalidate>
+          <div class="two">
+            <div><label for="garage-maker">Maker</label><input id="garage-maker" maxlength="40" autocomplete="off" placeholder="Vayu"></div>
+            <div><label for="garage-model">Model</label><input id="garage-model" maxlength="40" autocomplete="off" placeholder="Zip 125"></div>
+          </div>
+          <div class="two">
+            <div><label for="garage-year">Year</label><input id="garage-year" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="2019"></div>
+            <div><label for="garage-variant">Variant (optional)</label><input id="garage-variant" maxlength="40" autocomplete="off" placeholder="drum brake"></div>
+          </div>
+          <button class="secondary" type="submit">Save vehicle</button>
+          <p id="garage-status" class="form-status" role="status"></p>
+        </form>
+        <ul id="garage-list" class="saved-list"></ul>
+      </div>
+
+    </section>
+
+    <section id="how" class="how page" aria-labelledby="how-heading" hidden>
+      <h2 id="how-heading" tabindex="-1">How it works</h2>
       <p class="lede">Tell NearShelf what you need. Your own agent asks the agents of nearby pharmacies and vehicle parts dealers, compares their live stock and helps you hold it for pickup. No phone calls, and shops don't learn who asked unless you hold an item.</p>
       <ol class="steps">
         <li><strong>You ask once.</strong> Your agent picks up to four open, verified shops near you from the area's places directory.</li>
