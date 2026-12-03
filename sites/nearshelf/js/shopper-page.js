@@ -407,7 +407,8 @@ export class ShopperPage {
    *
    * One offer per shop, with all its items.
    *
-   * :return: [{shopId, shop, lines: [{itemId, qty, text}], label}].
+   * :return: [{shopId, shop, lines: [{itemId, qty, text}], label, where}], where is the
+   *   distance and opening hours, such as "210 m · open until 11:00 pm".
    */
   holdOffers() {
     const fresh = this.needs.flatMap((need) => (this.planFor(need)?.stops ?? []).map((stop) => {
@@ -431,7 +432,13 @@ export class ShopperPage {
         }
         shops.set(shopId, offer);
       }
-      this.offers = [...shops.values()].map((offer) => ({ ...offer, label: `Hold at ${offer.shop}: ${offer.lines.map((line) => line.text).join(" + ")}` }));
+      const now = this.now();
+      this.offers = [...shops.values()].map((offer) => {
+        const place = this.place(offer.shopId);
+        const meters = place ? this.metersTo(place) : null;
+        const where = [meters === null ? "online" : formatDistance(meters), place?.hours ? openState(place.hours, now).label : ""].filter(Boolean).join(" · ");
+        return { ...offer, where, label: `Hold at ${offer.shop}: ${offer.lines.map((line) => line.text).join(" + ")}` };
+      });
     }
     return this.offers;
   }
@@ -829,6 +836,41 @@ export class ShopperPage {
         };
       });
     renderShops(this.doc, this.el.shops, shops);
+    this.drawArea(shops);
+  }
+
+  /**
+   * Draw the strip above the chat: how many shops are open now, and a chip per shop with its
+   * distance and an open dot, linking to the shop's own website.
+   *
+   * :param shops: The shops drawShops made, nearest first.
+   */
+  drawArea(shops) {
+    const list = this.doc.getElementById("area-shops");
+    const count = this.doc.getElementById("area-open");
+    if (!list || !count) {
+      return;
+    }
+    const open = shops.filter((shop) => shop.open).length;
+    count.textContent = `${open} of ${shops.length} shops open`;
+    list.replaceChildren(...shops.map((shop) => {
+      const item = this.doc.createElement("li");
+      const link = this.doc.createElement("a");
+      link.href = shop.page;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.className = shop.open ? "is-open" : "is-closed";
+      link.title = `${shop.name}: ${shop.openLabel}`;
+      const name = this.doc.createElement("span");
+      name.className = "area-name";
+      name.textContent = shop.name;
+      const meta = this.doc.createElement("span");
+      meta.className = "area-meta";
+      meta.textContent = `${shop.distance} · ${shop.open ? "open" : "closed"}`;
+      link.append(name, meta);
+      item.append(link);
+      return item;
+    }));
   }
 
   /**
