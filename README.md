@@ -50,6 +50,10 @@ npm run build:nearshelf              # rebuild the shopper agent's network file
 
 Each shop keeps its demo stock in `.data/<shop>.json`. **Reset demo stock** on a shop's dashboard puts it back to the billing export.
 
+## Live demo
+
+All seven sites are deployed on Render, each on its own address. Start at https://nearshelf-6ksw.onrender.com/ and see [docs/deploy.md](docs/deploy.md) for every address, how to use it and how to redeploy.
+
 ## License
 
 Apache-2.0. The vendored toolkit keeps its own Apache-2.0 license (`vendor/agentify-website/LICENSE`).
