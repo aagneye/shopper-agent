@@ -37,7 +37,7 @@ services:
   - type: web
     name: shanti-medical
     runtime: node
-    plan: starter
+    plan: free
     region: singapore
     buildCommand: node tools/release.mjs
     startCommand: node tools/serve-shop.mjs dist/sites/shanti_medical --shop shanti_medical --host 0.0.0.0 --port $PORT --allow-reset --idle-reset 60
@@ -49,7 +49,7 @@ services:
   - type: web
     name: night-owl-pharmacy
     runtime: node
-    plan: starter
+    plan: free
     region: singapore
     buildCommand: node tools/release.mjs
     startCommand: node tools/serve-shop.mjs dist/sites/night_owl_pharmacy --shop night_owl_pharmacy --host 0.0.0.0 --port $PORT --allow-reset --idle-reset 60
@@ -61,7 +61,7 @@ services:
   - type: web
     name: jeevan-chemist
     runtime: node
-    plan: starter
+    plan: free
     region: singapore
     buildCommand: node tools/release.mjs
     startCommand: node tools/serve-shop.mjs dist/sites/jeevan_chemist --shop jeevan_chemist --host 0.0.0.0 --port $PORT --allow-reset --idle-reset 60
@@ -73,7 +73,7 @@ services:
   - type: web
     name: bharat-auto-spares
     runtime: node
-    plan: starter
+    plan: free
     region: singapore
     buildCommand: node tools/release.mjs
     startCommand: node tools/serve-shop.mjs dist/sites/bharat_auto_spares --shop bharat_auto_spares --host 0.0.0.0 --port $PORT --allow-reset --idle-reset 60
@@ -85,7 +85,7 @@ services:
   - type: web
     name: speedline-moto-parts
     runtime: node
-    plan: starter
+    plan: free
     region: singapore
     buildCommand: node tools/release.mjs
     startCommand: node tools/serve-shop.mjs dist/sites/speedline_moto_parts --shop speedline_moto_parts --host 0.0.0.0 --port $PORT --allow-reset --idle-reset 60

@@ -2,7 +2,7 @@
   "repo": "https://github.com/aagneye/shopper-agent",
   "branch": "main",
   "region": "singapore",
-  "shopPlan": "starter",
+  "shopPlan": "free",
   "services": {
     "nearshelf": { "name": "nearshelf", "kind": "static" },
     "shanti_medical": { "name": "shanti-medical", "kind": "shop" },
