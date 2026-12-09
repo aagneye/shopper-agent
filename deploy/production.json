@@ -3,22 +3,45 @@
   "branch": "main",
   "region": "singapore",
   "shopPlan": "free",
+  "blueprintId": "exs-dccn5tuc6qcc73ea1li0",
+  "nameSuffix": "6ksw",
   "services": {
-    "nearshelf": { "name": "nearshelf", "kind": "static" },
-    "shanti_medical": { "name": "shanti-medical", "kind": "shop" },
-    "night_owl_pharmacy": { "name": "night-owl-pharmacy", "kind": "shop" },
-    "jeevan_chemist": { "name": "jeevan-chemist", "kind": "shop" },
-    "bharat_auto_spares": { "name": "bharat-auto-spares", "kind": "shop" },
-    "speedline_moto_parts": { "name": "speedline-moto-parts", "kind": "shop" },
-    "vayu_parts_catalogue": { "name": "vayu-parts-catalogue", "kind": "static" }
+    "nearshelf": {
+      "name": "nearshelf",
+      "kind": "static"
+    },
+    "shanti_medical": {
+      "name": "shanti-medical",
+      "kind": "shop"
+    },
+    "night_owl_pharmacy": {
+      "name": "night-owl-pharmacy",
+      "kind": "shop"
+    },
+    "jeevan_chemist": {
+      "name": "jeevan-chemist",
+      "kind": "shop"
+    },
+    "bharat_auto_spares": {
+      "name": "bharat-auto-spares",
+      "kind": "shop"
+    },
+    "speedline_moto_parts": {
+      "name": "speedline-moto-parts",
+      "kind": "shop"
+    },
+    "vayu_parts_catalogue": {
+      "name": "vayu-parts-catalogue",
+      "kind": "static"
+    }
   },
   "origins": {
-    "nearshelf": "https://nearshelf.onrender.com",
-    "shanti_medical": "https://shanti-medical.onrender.com",
-    "night_owl_pharmacy": "https://night-owl-pharmacy.onrender.com",
-    "jeevan_chemist": "https://jeevan-chemist.onrender.com",
-    "bharat_auto_spares": "https://bharat-auto-spares.onrender.com",
-    "speedline_moto_parts": "https://speedline-moto-parts.onrender.com",
-    "vayu_parts_catalogue": "https://vayu-parts-catalogue.onrender.com"
+    "nearshelf": "https://nearshelf-6ksw.onrender.com",
+    "shanti_medical": "https://shanti-medical-6ksw.onrender.com",
+    "night_owl_pharmacy": "https://night-owl-pharmacy-6ksw.onrender.com",
+    "jeevan_chemist": "https://jeevan-chemist-6ksw.onrender.com",
+    "bharat_auto_spares": "https://bharat-auto-spares-6ksw.onrender.com",
+    "speedline_moto_parts": "https://speedline-moto-parts-6ksw.onrender.com",
+    "vayu_parts_catalogue": "https://vayu-parts-catalogue-6ksw.onrender.com"
   }
 }
