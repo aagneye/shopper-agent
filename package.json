@@ -16,6 +16,9 @@
     "test:shop-kit": "node --test \"shop-kit/tests/*.test.mjs\"",
     "dev": "node tools/dev.mjs",
     "dev:local-ai": "node tools/dev.mjs --local-ai",
-    "test": "node --test \"sites/*/tests/*.test.mjs\" \"shop-kit/tests/*.test.mjs\""
+    "test": "node --test \"sites/*/tests/*.test.mjs\" \"shop-kit/tests/*.test.mjs\" \"tools/tests/*.test.mjs\"",
+    "test:tools": "node --test \"tools/tests/*.test.mjs\"",
+    "release": "node tools/release.mjs",
+    "release:blueprint": "node tools/release.mjs --blueprint"
   }
 }
