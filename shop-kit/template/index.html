@@ -10,49 +10,29 @@
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/app.js"></script>
   <script type="module" src="site.js"></script>
+  <script type="module" src="js/views.js"></script>
 </head>
-<body>
-  <a class="skip-link" href="#stock-query">Skip to the stock search</a>
-  <header class="topbar">
-    <a class="brand" href="./">{{NAME}}</a>
-    <nav class="topnav" aria-label="Shop pages">
-{{MEDICINE_LINK}}      <a href="#stock">Stock</a>
-      <a href="#assistant">Ask the shop</a>
-      <a href="counter.html">Counter</a>
-      <a href="dashboard.html">Dashboard</a>
-      <a href="agent-manifest.json">Agent manifest</a>
+<body class="has-sidebar">
+  <a class="skip-link" href="#ns-input">Skip to the chat</a>
+  <aside class="sidebar" aria-label="{{NAME}}">
+    <a class="brand" href="#chat">{{NAME}}</a>
+    <nav class="side-nav" aria-label="Pages">
+      <a href="#chat" data-view="chat"><svg class="ns-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H8l-4 4z"/></svg><span>Chat</span></a>
+{{MEDICINE_LINK}}      <a href="#about" data-view="about"><svg class="ns-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span>About us</span></a>
     </nav>
-  </header>
+  </aside>
 
   <main>
-    <section class="hero" aria-labelledby="shop-heading">
-      <p class="eyebrow">{{KIND_LABEL}} · Neem Chowk</p>
-      <h1 id="shop-heading">{{NAME}}</h1>
-      <p class="lede">{{TAGLINE}}</p>
-      <p class="facts"><span>{{ADDRESS}}</span> · <span id="shop-open" class="open-state"></span> · <span id="shop-today"></span></p>
-      <p class="trust">This shop runs its own agent, which answers from the shop's live billing stock. Other sites, such as a shopper's NearShelf agent, can ask it too.</p>
-    </section>
-
-{{MEDICINE_LIST}}    <div class="layout">
-      <section id="stock" class="panel" aria-labelledby="stock-heading">
-        <h2 id="stock-heading">Check our stock</h2>
-        <form id="stock-form" class="stock-form" novalidate>
-          <label for="stock-query">Item or part number</label>
-          <div class="row">
-            <input id="stock-query" type="text" maxlength="80" autocomplete="off" placeholder="e.g. paracetamol syrup">
-            <button class="primary" type="submit">Check</button>
-          </div>
-        </form>
-        <p id="stock-status" class="status" role="status"></p>
-        <ul id="stock-results" class="stock-results"></ul>
-        <p class="small muted">We show stock as "in stock", "few left" or "out of stock", never exact counts. A hold is kept until closing and paid for at the counter.</p>
+    <h1 id="shop-heading" class="visually-hidden">{{NAME}}</h1>
+    <div id="page-chat">
+      <section class="area-strip" aria-label="{{NAME}} now">
+        <span id="shop-open" class="open-state"></span>
+        <span id="shop-today"></span>
+        <span class="shop-address">{{ADDRESS}}</span>
       </section>
-
       <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">Ask {{NAME}}</h2>
-        <p>Ask what's in stock or hold an item. If we're out, our assistant can ask our partner shop, after you agree.</p>
-        <p class="assistant-note">Your messages, and the shop facts and stock the assistant reads, go to the AI provider you choose in the settings below. A hold asks for your name and phone in the shop's own form, never in the chat.</p>
-        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still check stock above.</p>
+        <h2 id="assistant-heading" class="visually-hidden">Ask {{NAME}}</h2>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. Refresh the page to try again.</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
           <div class="assistant-panels">
@@ -61,8 +41,43 @@
           </div>
           <div data-ns-slot="settings"></div>
         </div>
+        <section id="my-holds" aria-labelledby="holds-heading" hidden>
+          <h2 id="holds-heading">My holds</h2>
+          <p id="holds-empty" class="muted">No holds yet. When you hold an item, its code is kept here. Show the code at the counter.</p>
+          <ul id="holds" class="holds"></ul>
+          <p class="small muted">Kept only in this browser, for a day. Remove takes a code off this list; the shop still keeps the hold until it ends.</p>
+        </section>
+{{MEDICINE_SCAN}}        <p class="assistant-note">Your messages, and the shop facts and stock the assistant reads, go to the AI provider you choose in the settings above. A hold asks for your name and phone in the shop's own form, never in the chat.</p>
       </section>
     </div>
+
+    <!-- Not in the menu: the chat answers stock questions. It opens at #stock, and the page code shows hold results in it. -->
+    <section id="page-stock" class="page" aria-labelledby="stock-heading" hidden>
+      <h2 id="stock-heading" tabindex="-1">Check stock</h2>
+      <p class="muted">We show stock as "in stock", "few left" or "out of stock", never exact counts. A hold is kept until closing and paid for at the counter.</p>
+      <div class="panel">
+        <form id="stock-form" class="stock-form" novalidate>
+          <label for="stock-query">Item or part number</label>
+          <div class="row">
+            <input id="stock-query" type="text" maxlength="80" autocomplete="off" placeholder="{{SAMPLE}}">
+            <button class="primary" type="submit">Check</button>
+          </div>
+        </form>
+        <p id="stock-status" class="status" role="status"></p>
+        <ul id="stock-results" class="stock-results"></ul>
+      </div>
+    </section>
+
+{{MEDICINE_LIST}}    <section id="page-about" class="page" aria-labelledby="about-heading" hidden>
+      <h2 id="about-heading" tabindex="-1">About {{NAME}}</h2>
+      <p class="muted">{{KIND_LABEL}} · Neem Chowk</p>
+      <div class="panel">
+        <p>{{TAGLINE}}</p>
+        <p>{{ADDRESS}}</p>
+        <p>This shop runs its own agent, which answers from the shop's live billing stock. Other sites, such as a shopper's NearShelf agent, can ask it too.</p>
+        <p class="about-links"><a href="agent-manifest.json">Agent manifest</a></p>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">

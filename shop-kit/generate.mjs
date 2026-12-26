@@ -22,6 +22,7 @@ const TEMPLATE = path.join(REPO, "shop-kit/template");
 // Extra files and page section for pharmacies: the medicine list.
 const PHARMACY = path.join(REPO, "shop-kit/pharmacy");
 const MEDICINE_LIST = readFileSync(path.join(REPO, "shop-kit/lib/medicine-list.html"), "utf8").replace(/\r\n/g, "\n");
+const MEDICINE_SCAN = readFileSync(path.join(REPO, "shop-kit/lib/prescription-scan.html"), "utf8").replace(/\r\n/g, "\n");
 const TOOLKIT = path.join(REPO, "vendor/agentify-website");
 // NearShelf, the shopper's agent, may ask every shop to hold an item.
 const NEARSHELF_ORIGIN = "http://127.0.0.1:8080";
@@ -158,8 +159,10 @@ export function generateShop(id) {
     THEME: shop.theme,
     NETWORK: shop.id,
     ADDRESS: shop.address,
-    MEDICINE_LINK: shop.kind === "pharmacy" ? '      <a href="#medicines">Scan prescription</a>\n' : "",
+    MEDICINE_LINK: shop.kind === "pharmacy" ? '      <a href="#list" data-view="list"><svg class="ns-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>My list</span></a>\n' : "",
     MEDICINE_LIST: shop.kind === "pharmacy" ? MEDICINE_LIST : "",
+    MEDICINE_SCAN: shop.kind === "pharmacy" ? MEDICINE_SCAN : "",
+    SAMPLE: shop.kind === "pharmacy" ? "e.g. paracetamol syrup" : "e.g. clutch cable",
     // The Neem Chowk demo guide on NearShelf, linked from every shop page.
     GUIDE: new URL("demo.html", shop.nearshelf).href,
   };
