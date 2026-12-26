@@ -22,6 +22,8 @@ export class ShopPage {
     this.clock = clock;
     // Set on pharmacy pages: adds a stock match to the visitor's medicine list.
     this.onAdd = null;
+    // Set by app.js: called with each hold the shop takes.
+    this.onHeld = () => {};
     this.el = {};
   }
 
@@ -114,6 +116,9 @@ export class ShopPage {
    * :return: The same result.
    */
   holdOutcome(result) {
+    if (result.ok) {
+      this.onHeld(result);
+    }
     this.el["stock-status"].textContent = result.ok ? `Held: ${result.code} until ${result.until}. Show the code at the counter.` : result.reason;
     return result;
   }

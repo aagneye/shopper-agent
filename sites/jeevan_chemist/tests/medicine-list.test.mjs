@@ -140,6 +140,32 @@ test("a late or failed price answer never shows an old total", async () => {
   assert.match(document.getElementById("list-status").textContent, /did not answer/);
 });
 
+test("the list holds every line that is ready, under one request", async () => {
+  const { list, document } = mounted();
+  await list.addWritten([written("Paracetamol", "500 mg"), written("Azithromycin"), written("Cetirizine")]);
+  const button = document.getElementById("list-hold");
+  assert.equal(button.disabled, true);
+  await list.choose(list.rows[0], "T-1");
+  await list.setPacks(list.rows[0], "2");
+  await list.choose(list.rows[1], "T-3");
+  await list.setPacks(list.rows[1], "1");
+  await list.choose(list.rows[2], "T-4");
+  await list.setPacks(list.rows[2], "1");
+  assert.equal(button.disabled, false);
+  assert.equal(button.textContent, "Hold 2 of 3 for me");
+  const asked = [];
+  list.onHold = async (items) => {
+    asked.push(items);
+    return { ok: true, code: "H-1234" };
+  };
+  await list.hold();
+  assert.deepEqual(asked, [[{ itemId: "T-1", qty: 2 }, { itemId: "T-3", qty: 1 }]]);
+  assert.match(document.getElementById("list-status").textContent, /Held: H-1234/);
+  list.onHold = async () => ({ ok: false, reason: "The visitor cancelled. Nothing was held." });
+  await list.hold();
+  assert.match(document.getElementById("list-status").textContent, /Nothing was held/);
+});
+
 test("the stock search offers Add to list", async () => {
   const { document, api } = mounted();
   const page = new ShopPage({ document, shop, catalog: [], api, clock: () => new Date("2026-11-20T06:30:00Z") });

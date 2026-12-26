@@ -39,6 +39,7 @@ globalThis.document = StubDocument.fromHtml(await readFile(new URL("../index.htm
 globalThis.Option = StubOption;
 const { App } = await import("../js/app.js");
 const { shopApi } = await import("../js/api-client.js");
+const { MyHolds } = await import("../js/my-holds.js");
 const { registerActions } = await import("../site-actions.js");
 const { AssistantMount } = await import("../site.js");
 const bridge = await import("../bridge/bridge-actions.js");
@@ -445,6 +446,27 @@ test("the shop facts name each partner shop with its link", () => {
   assert.match(info.open, /^open/);
   assert.deepEqual(info.partners, shop.partners.map((partner) => ({ name: partner.name, page: partner.page })));
   assert.equal(catalog.length, items.length);
+});
+
+test("My holds keeps a hold's code in this browser for a day, and never the visitor's details", () => {
+  const saved = new Map();
+  const storage = { getItem: (key) => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) };
+  let now = FRIDAY_NOON;
+  const open = () => new MyHolds({ document, shopId: shop.id, storage, clock: () => now });
+  const holds = open();
+  let count = 0;
+  holds.onCount = (total) => { count = total; };
+  assert.equal(holds.add({ code: "H-1001", until: "9:00 pm", summary: "1 × ORS held.", name: VISITOR.name, phone: VISITOR.phone }), true);
+  holds.add({ code: "H-1001", until: "9:00 pm", summary: "1 × ORS held." });
+  assert.equal(count, 1);
+  assert.match(textOf(document.getElementById("holds")), /H-1001/);
+  assert.ok(![...saved.values()].join().includes("Asha"));
+  assert.equal(open().holds.length, 1);
+  now = new Date(FRIDAY_NOON.getTime() + 25 * 60 * 60 * 1000);
+  assert.equal(open().holds.length, 0);
+  holds.remove("H-1001");
+  assert.equal(count, 0);
+  assert.equal(new MyHolds({ document, shopId: shop.id, storage: null }).add({ code: "H-1", until: "9:00 pm", summary: "" }), false);
 });
 
 test("the generated pages have no placeholders left", async () => {

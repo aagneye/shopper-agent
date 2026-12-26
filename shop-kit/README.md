@@ -68,7 +68,7 @@ node tools/serve-shop.mjs sites/shanti_medical --shop shanti_medical --allow-res
 | `api/memory-store.mjs` | An in-memory store. The local server uses `tools/file-store.mjs` |
 | `lib/network.mjs` | Builds the shop's agent network and manifest. The grounding, partner and presentation rules are copied word for word from the agentify-website template |
 | `template/` | The shop site |
-| `pharmacy/` and `lib/medicine-list.html` | The medicine list on pharmacy pages: scan a prescription or pick items, and see an estimate. The scan itself is copied from `sites/nearshelf/js/` |
+| `pharmacy/`, `lib/medicine-list.html` and `lib/prescription-scan.html` | The medicine list on pharmacy pages: upload a prescription in the chat or pick items, and see an estimate. The scan itself is copied from `sites/nearshelf/js/` |
 | `generate.mjs` | Profile + export → site, then builds the network |
 | `tests/` | Tests for the search, the API and the server |
 

@@ -35,6 +35,10 @@ export class MedicineList {
     this.el = {};
     // Set by site.js once the assistant runs: it reads the photos.
     this.engine = () => null;
+    // Called after a checked prescription is on the list. The page opens the list.
+    this.onAdded = () => {};
+    // Set by app.js: opens the shop's hold form for [{itemId, qty}] and gives its result.
+    this.onHold = null;
     this.nextKey = 1;
     // Goes up with each change, so a late price answer is dropped.
     this.turn = 0;
@@ -49,11 +53,12 @@ export class MedicineList {
    * Find the list's elements and connect them.
    */
   mount() {
-    for (const id of ["list-empty", "list-rows", "list-summary", "list-total", "list-status", "list-refresh", "list-clear"]) {
+    for (const id of ["list-empty", "list-rows", "list-summary", "list-total", "list-status", "list-refresh", "list-clear", "list-hold"]) {
       this.el[id] = this.doc.getElementById(id);
     }
     this.el["list-refresh"].addEventListener("click", () => this.price());
     this.el["list-clear"].addEventListener("click", () => this.clear());
+    this.el["list-hold"].addEventListener("click", () => this.hold());
     this.scan.mount();
     this.draw();
   }
@@ -117,7 +122,9 @@ export class MedicineList {
     }
     this.rows.push(...found);
     await this.price();
-    return { ok: true, message: "Now choose the item and the number of packs for each line below." };
+    this.onAdded();
+    this.el["list-status"].textContent ||= "Now choose the item and the number of packs for each line.";
+    return { ok: true, message: "Your medicines are in My list. Choose the item and the number of packs there." };
   }
 
   /**
@@ -205,6 +212,38 @@ export class MedicineList {
   }
 
   /**
+   * :return: The priced lines the shop has enough of, as [{itemId, qty}].
+   */
+  holdable() {
+    const enough = new Set((this.quote?.lines ?? []).filter((line) => line.enough).map((line) => line.itemId));
+    return this.rows.filter((row) => row.qty && enough.has(row.itemId)).map((row) => ({ itemId: row.itemId, qty: row.qty }));
+  }
+
+  /**
+   * Hold every line that is ready, under one code. The shop's own form asks for the
+   * visitor's details, and the shop takes the whole hold or refuses it.
+   *
+   * :return: A promise that settles when the hold is taken, refused or cancelled.
+   */
+  async hold() {
+    const items = this.holdable();
+    if (!items.length || !this.onHold) {
+      return;
+    }
+    this.el["list-hold"].disabled = true;
+    let message;
+    try {
+      const result = await this.onHold(items);
+      message = result.ok ? `Held: ${result.code}. Show the code at the counter.` : result.reason;
+    } catch (error) {
+      message = error.message;
+    }
+    // The stock changed if the hold was taken, so ask for the prices again.
+    await this.price();
+    this.el["list-status"].textContent = message;
+  }
+
+  /**
    * Draw the rows and the estimate.
    */
   draw() {
@@ -218,6 +257,9 @@ export class MedicineList {
     if (label && focused) {
       [...this.el["list-rows"].querySelectorAll("select")].find((select) => select.getAttribute("aria-label") === label)?.focus();
     }
+    const ready = this.holdable().length;
+    this.el["list-hold"].disabled = ready === 0;
+    this.el["list-hold"].textContent = ready && ready < this.rows.length ? `Hold ${ready} of ${this.rows.length} for me` : "Hold these for me";
     const waiting = this.rows.filter((row) => row.options.length > 0 && !(row.itemId && row.qty)).length;
     const priced = this.quote ? this.quote.lines.filter((line) => line.enough).length : 0;
     if (this.quote) {

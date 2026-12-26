@@ -10,67 +10,76 @@
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/app.js"></script>
   <script type="module" src="site.js"></script>
+  <script type="module" src="js/views.js"></script>
 </head>
-<body>
-  <a class="skip-link" href="#stock-query">Skip to the stock search</a>
-  <header class="topbar">
-    <a class="brand" href="./">Night Owl Pharmacy</a>
-    <nav class="topnav" aria-label="Shop pages">
-      <a href="#medicines">Scan prescription</a>
-      <a href="#stock">Stock</a>
-      <a href="#assistant">Ask the shop</a>
-      <a href="counter.html">Counter</a>
-      <a href="dashboard.html">Dashboard</a>
-      <a href="agent-manifest.json">Agent manifest</a>
+<body class="has-sidebar">
+  <a class="skip-link" href="#ns-input">Skip to the chat</a>
+  <aside class="sidebar" aria-label="Night Owl Pharmacy">
+    <a class="brand" href="#chat">Night Owl Pharmacy</a>
+    <nav class="side-nav" aria-label="Pages">
+      <a href="#chat" data-view="chat"><svg class="ns-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H8l-4 4z"/></svg><span>Chat</span></a>
+      <a href="#list" data-view="list"><svg class="ns-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>My list</span></a>
+      <a href="#about" data-view="about"><svg class="ns-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span>About us</span></a>
     </nav>
-  </header>
+  </aside>
 
   <main>
-    <section class="hero" aria-labelledby="shop-heading">
-      <p class="eyebrow">Pharmacy · Neem Chowk</p>
-      <h1 id="shop-heading">Night Owl Pharmacy</h1>
-      <p class="lede">Neem Chowk's 24-hour pharmacy, by the station.</p>
-      <p class="facts"><span>2 Station Road, Neem Chowk</span> · <span id="shop-open" class="open-state"></span> · <span id="shop-today"></span></p>
-      <p class="trust">This shop runs its own agent, which answers from the shop's live billing stock. Other sites, such as a shopper's NearShelf agent, can ask it too.</p>
-    </section>
-
-    <section id="medicines" class="panel medicines" aria-labelledby="medicines-heading">
-      <h2 id="medicines-heading">Price your medicine list</h2>
-      <p class="small muted">Scan a prescription, or press <strong>Add to list</strong> in the stock search below. You choose every item and the number of packs.</p>
-      <button id="scan-open" class="primary" type="button" aria-expanded="false" aria-controls="scan-panel">Scan prescription</button>
-      <div id="scan-panel" hidden>
-        <p id="scan-note" class="small muted"></p>
-        <button id="scan-settings" class="secondary" type="button" hidden>Add your AI key</button>
-        <label id="scan-pick" class="scan-pick">
-          <span>Photo of the prescription</span>
-          <input id="scan-file" type="file" accept="image/jpeg,image/png,image/webp">
-        </label>
-        <p id="scan-status" class="status" role="status"></p>
-        <div id="scan-review" hidden>
-          <ul id="scan-lines" class="scan-lines"></ul>
-          <p class="small muted">Checking prices sends each medicine's name to this shop's stock service, not the photo. We only copy names: ask your doctor or pharmacist about medicines and doses.</p>
-          <div class="scan-actions">
-            <button id="scan-use" class="primary" type="button" disabled>Check prices here</button>
-            <button id="scan-clear" class="secondary" type="button">Discard</button>
+    <h1 id="shop-heading" class="visually-hidden">Night Owl Pharmacy</h1>
+    <div id="page-chat">
+      <section class="area-strip" aria-label="Night Owl Pharmacy now">
+        <span id="shop-open" class="open-state"></span>
+        <span id="shop-today"></span>
+        <span class="shop-address">2 Station Road, Neem Chowk</span>
+      </section>
+      <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading" class="visually-hidden">Ask Night Owl Pharmacy</h2>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. Refresh the page to try again.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+        <section id="my-holds" aria-labelledby="holds-heading" hidden>
+          <h2 id="holds-heading">My holds</h2>
+          <p id="holds-empty" class="muted">No holds yet. When you hold an item, its code is kept here. Show the code at the counter.</p>
+          <ul id="holds" class="holds"></ul>
+          <p class="small muted">Kept only in this browser, for a day. Remove takes a code off this list; the shop still keeps the hold until it ends.</p>
+        </section>
+        <div class="scan">
+          <button id="scan-open" class="scan-upload" type="button" title="Upload a photo of your prescription" aria-expanded="false" aria-controls="scan-panel" aria-label="Upload prescription"><svg class="ns-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7-7l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg></button>
+          <div id="scan-panel" hidden>
+            <p class="scan-title">Upload prescription</p>
+            <label id="scan-pick" class="scan-pick">
+              <svg class="ns-icon scan-drop-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              <span class="scan-drop-main">Drop a photo here or <u>choose a file</u></span>
+              <span class="scan-drop-hint">JPG, PNG or WebP of the prescription paper</span>
+              <input id="scan-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Photo of the prescription">
+            </label>
+            <p id="scan-note" class="small muted"></p>
+            <button id="scan-settings" class="secondary" type="button" hidden>Add your AI key</button>
+            <p id="scan-status" class="status" role="status"></p>
+            <div id="scan-review" hidden>
+              <ul id="scan-lines" class="scan-lines"></ul>
+              <p class="small muted">Checking prices sends each medicine's name to this shop's stock service, not the photo. We only copy names: ask your doctor or pharmacist about medicines and doses.</p>
+              <div class="scan-actions">
+                <button id="scan-use" class="primary" type="button" disabled>Check prices here</button>
+                <button id="scan-clear" class="secondary" type="button">Discard</button>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-      <p id="list-empty" class="muted">Your list is empty.</p>
-      <ul id="list-rows" class="medicine-rows"></ul>
-      <p id="list-status" class="status" role="status"></p>
-      <div id="list-summary" hidden>
-        <p id="list-total" class="medicine-total" role="status"></p>
-        <p class="small muted">An estimate, not a bill. Prices are for packs. Stock can change, and you pay at the counter.</p>
-        <div class="scan-actions">
-          <button id="list-refresh" class="secondary" type="button">Refresh prices</button>
-          <button id="list-clear" class="secondary" type="button">Clear list</button>
-        </div>
-      </div>
-    </section>
+        <p class="assistant-note">Your messages, and the shop facts and stock the assistant reads, go to the AI provider you choose in the settings above. A hold asks for your name and phone in the shop's own form, never in the chat.</p>
+      </section>
+    </div>
 
-    <div class="layout">
-      <section id="stock" class="panel" aria-labelledby="stock-heading">
-        <h2 id="stock-heading">Check our stock</h2>
+    <!-- Not in the menu: the chat answers stock questions. It opens at #stock, and the page code shows hold results in it. -->
+    <section id="page-stock" class="page" aria-labelledby="stock-heading" hidden>
+      <h2 id="stock-heading" tabindex="-1">Check stock</h2>
+      <p class="muted">We show stock as "in stock", "few left" or "out of stock", never exact counts. A hold is kept until closing and paid for at the counter.</p>
+      <div class="panel">
         <form id="stock-form" class="stock-form" novalidate>
           <label for="stock-query">Item or part number</label>
           <div class="row">
@@ -80,24 +89,38 @@
         </form>
         <p id="stock-status" class="status" role="status"></p>
         <ul id="stock-results" class="stock-results"></ul>
-        <p class="small muted">We show stock as "in stock", "few left" or "out of stock", never exact counts. A hold is kept until closing and paid for at the counter.</p>
-      </section>
+      </div>
+    </section>
 
-      <section id="assistant" class="assistant panel" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">Ask Night Owl Pharmacy</h2>
-        <p>Ask what's in stock or hold an item. If we're out, our assistant can ask our partner shop, after you agree.</p>
-        <p class="assistant-note">Your messages, and the shop facts and stock the assistant reads, go to the AI provider you choose in the settings below. A hold asks for your name and phone in the shop's own form, never in the chat.</p>
-        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still check stock above.</p>
-        <div id="agent-app">
-          <div data-ns-slot="header"></div>
-          <div class="assistant-panels">
-            <div data-ns-slot="chat"></div>
-            <div data-ns-slot="agents"></div>
+    <section id="page-list" class="page" aria-labelledby="medicines-heading" hidden>
+      <h2 id="medicines-heading" tabindex="-1">My list</h2>
+      <p class="muted">Price your medicines. Upload a prescription in the chat, then choose every item and the number of packs.</p>
+      <div class="panel">
+        <p id="list-empty" class="muted">Your list is empty.</p>
+        <ul id="list-rows" class="medicine-rows"></ul>
+        <p id="list-status" class="status" role="status"></p>
+        <div id="list-summary" hidden>
+          <p id="list-total" class="medicine-total" role="status"></p>
+          <p class="small muted">An estimate, not a bill. Prices are for packs. Stock can change, and you pay at the counter.</p>
+          <div class="scan-actions">
+            <button id="list-hold" class="primary" type="button" disabled>Hold these for me</button>
+            <button id="list-refresh" class="secondary" type="button">Refresh prices</button>
+            <button id="list-clear" class="secondary" type="button">Clear list</button>
           </div>
-          <div data-ns-slot="settings"></div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
+
+    <section id="page-about" class="page" aria-labelledby="about-heading" hidden>
+      <h2 id="about-heading" tabindex="-1">About Night Owl Pharmacy</h2>
+      <p class="muted">Pharmacy · Neem Chowk</p>
+      <div class="panel">
+        <p>Neem Chowk's 24-hour pharmacy, by the station.</p>
+        <p>2 Station Road, Neem Chowk</p>
+        <p>This shop runs its own agent, which answers from the shop's live billing stock. Other sites, such as a shopper's NearShelf agent, can ask it too.</p>
+        <p class="about-links"><a href="agent-manifest.json">Agent manifest</a></p>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
